@@ -1,3 +1,4 @@
+import { VendorProfile } from '../api/client';
 import React, { useState, useMemo } from 'react';
 import {
   LayoutDashboard,
@@ -26,9 +27,7 @@ import {
   Plus,
   Minus,
   Upload,
-  Shield,
   Menu,
-  TrendingUp,
   Clock,
   IndianRupee,
 } from 'lucide-react';
@@ -65,18 +64,6 @@ type SidebarTab =
 
 type OrderStatus = 'Pending' | 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled' | 'Return Requested' | 'Refunded';
 type ProductStatus = 'Active' | 'Draft' | 'Out of Stock';
-type VendorRole = 'Owner' | 'Manager';
-
-interface VendorProfile {
-  id: string;
-  name: string;
-  email: string;
-  commissionRate: number; // e.g., 0.12 = 12%
-  bankAccount: string;
-  gstin: string;
-  city: string;
-}
-
 interface VendorProduct {
   id: string;
   vendorId: string;
@@ -130,278 +117,7 @@ interface SupportTicket {
   date: string;
 }
 
-// ============================================================================
-// INITIAL SEED DATA (Scoped by vendorId for strict RLS simulation)
-// ============================================================================
-
-const VENDORS: VendorProfile[] = [
-  {
-    id: 'v-veron',
-    name: 'ATELIER VÉRON',
-    email: 'atelier@veron-paris.com',
-    commissionRate: 0.12,
-    bankAccount: 'HDFC Bank •••• 8841',
-    gstin: '27AABCV4829L1Z5',
-    city: 'Mumbai / Paris',
-  },
-  {
-    id: 'v-severin',
-    name: 'SÉVÉRIN LEATHER',
-    email: 'concierge@severin-firenze.it',
-    commissionRate: 0.14,
-    bankAccount: 'ICICI Bank •••• 3109',
-    gstin: '27AADCS9102M1Z2',
-    city: 'Mumbai / Florence',
-  },
-];
-
-const INITIAL_PRODUCTS: VendorProduct[] = [
-  {
-    id: 'p1',
-    vendorId: 'v-veron',
-    sku: 'VER-COAT-001',
-    title: 'Double-Breasted Cashmere Overcoat',
-    brand: 'ATELIER VÉRON',
-    category: 'Women',
-    description: 'Double-faced Mongolian cashmere overcoat with horn buttons.',
-    price: 92000,
-    salePrice: 78500,
-    sizes: ['XS', 'S', 'M', 'L'],
-    colors: [{ name: 'Charcoal', hex: '#434341' }, { name: 'Camel', hex: '#B8956A' }],
-    stock: 14,
-    soldCount: 38,
-    status: 'Active',
-    images: [],
-  },
-  {
-    id: 'p2',
-    vendorId: 'v-veron',
-    sku: 'VER-DRESS-002',
-    title: 'Draped Bias-Cut Silk Midi Dress',
-    brand: 'ATELIER VÉRON',
-    category: 'Women',
-    description: '30-momme mulberry silk satin cut on the bias.',
-    price: 52000,
-    salePrice: 42000,
-    sizes: ['XS', 'S', 'M', 'L'],
-    colors: [{ name: 'Espresso', hex: '#4A3428' }],
-    stock: 4,
-    soldCount: 29,
-    status: 'Active',
-    images: [],
-  },
-  {
-    id: 'p3',
-    vendorId: 'v-veron',
-    sku: 'VER-SUIT-003',
-    title: 'Virgin Wool Sculpted Suit',
-    brand: 'ATELIER VÉRON',
-    category: 'Women',
-    description: 'Super 130s virgin wool two-piece tailored suit.',
-    price: 64000,
-    sizes: ['XS', 'S', 'M', 'L', 'XL'],
-    colors: [{ name: 'Ivory', hex: '#EFECE4' }, { name: 'Carbon', hex: '#171717' }],
-    stock: 22,
-    soldCount: 31,
-    status: 'Active',
-    images: [],
-  },
-  {
-    id: 'p4',
-    vendorId: 'v-veron',
-    sku: 'VER-TRENCH-004',
-    title: 'Technical Gabardine Trench Coat',
-    brand: 'ATELIER VÉRON',
-    category: 'Men',
-    description: 'Water-repellent Italian cotton gabardine trench.',
-    price: 69000,
-    sizes: ['S', 'M', 'L', 'XL'],
-    colors: [{ name: 'Stone', hex: '#CFC6B8' }],
-    stock: 3,
-    soldCount: 24,
-    status: 'Active',
-    images: [],
-  },
-  {
-    id: 'p5',
-    vendorId: 'v-veron',
-    sku: 'VER-KNIT-005',
-    title: 'Boxy Merino Crewneck Sweater',
-    brand: 'ATELIER VÉRON',
-    category: 'Men',
-    description: 'Extra-fine Australian merino knit.',
-    price: 34000,
-    salePrice: 28500,
-    sizes: ['S', 'M', 'L', 'XL'],
-    colors: [{ name: 'Charcoal', hex: '#434341' }],
-    stock: 19,
-    soldCount: 41,
-    status: 'Active',
-    images: [],
-  },
-  // Second vendor (never shown to Atelier Veron!)
-  {
-    id: 'p6',
-    vendorId: 'v-severin',
-    sku: 'SEV-BAG-011',
-    title: 'Structured Calfskin Crossbody Bag',
-    brand: 'SÉVÉRIN LEATHER',
-    category: 'Accessories',
-    description: 'Florentine box calfskin with brushed brass clasp.',
-    price: 48000,
-    sizes: ['One Size'],
-    colors: [{ name: 'Espresso', hex: '#4A3428' }],
-    stock: 9,
-    soldCount: 47,
-    status: 'Active',
-    images: [],
-  },
-  {
-    id: 'p7',
-    vendorId: 'v-severin',
-    sku: 'SEV-SHOE-012',
-    title: 'Box-Calfskin Horsebit Loafers',
-    brand: 'SÉVÉRIN LEATHER',
-    category: 'Accessories',
-    description: 'Blake-stitched French calfskin loafers.',
-    price: 42000,
-    salePrice: 36000,
-    sizes: ['S', 'M', 'L', 'XL'],
-    colors: [{ name: 'Carbon', hex: '#171717' }],
-    stock: 2,
-    soldCount: 38,
-    status: 'Active',
-    images: [],
-  },
-];
-
-const INITIAL_ORDERS: VendorOrder[] = [
-  {
-    id: 'o1',
-    vendorId: 'v-veron',
-    orderNumber: 'MM-AW26-84920',
-    customerName: 'Ananya Kapoor',
-    customerCity: 'Mumbai',
-    date: '2026-11-21',
-    items: [{ productTitle: 'Double-Breasted Cashmere Overcoat', sku: 'VER-COAT-001', size: 'S', qty: 1, price: 78500 }],
-    grossAmount: 78500,
-    commissionAmount: 9420,
-    netAmount: 69080,
-    status: 'Pending',
-    trackingNumber: '',
-  },
-  {
-    id: 'o2',
-    vendorId: 'v-veron',
-    orderNumber: 'MM-AW26-84891',
-    customerName: 'Vikram Rathore',
-    customerCity: 'New Delhi',
-    date: '2026-11-20',
-    items: [{ productTitle: 'Technical Gabardine Trench Coat', sku: 'VER-TRENCH-004', size: 'M', qty: 1, price: 69000 }],
-    grossAmount: 69000,
-    commissionAmount: 8280,
-    netAmount: 60720,
-    status: 'Processing',
-    trackingNumber: 'BLR-9920148',
-  },
-  {
-    id: 'o3',
-    vendorId: 'v-veron',
-    orderNumber: 'MM-AW26-84810',
-    customerName: 'Meera Varma',
-    customerCity: 'Bengaluru',
-    date: '2026-11-18',
-    items: [{ productTitle: 'Draped Bias-Cut Silk Midi Dress', sku: 'VER-DRESS-002', size: 'XS', qty: 1, price: 42000 }],
-    grossAmount: 42000,
-    commissionAmount: 5040,
-    netAmount: 36960,
-    status: 'Shipped',
-    trackingNumber: 'DHL-7741029',
-  },
-  {
-    id: 'o4',
-    vendorId: 'v-veron',
-    orderNumber: 'MM-AW26-84755',
-    customerName: 'Kavya Deshmukh',
-    customerCity: 'Mumbai',
-    date: '2026-11-15',
-    items: [{ productTitle: 'Virgin Wool Sculpted Suit', sku: 'VER-SUIT-003', size: 'S', qty: 1, price: 64000 }],
-    grossAmount: 64000,
-    commissionAmount: 7680,
-    netAmount: 56320,
-    status: 'Delivered',
-    trackingNumber: 'BLR-8812033',
-  },
-  {
-    id: 'o5',
-    vendorId: 'v-veron',
-    orderNumber: 'MM-AW26-84702',
-    customerName: 'Rohan Malhotra',
-    customerCity: 'Pune',
-    date: '2026-11-12',
-    items: [{ productTitle: 'Boxy Merino Crewneck Sweater', sku: 'VER-KNIT-005', size: 'L', qty: 1, price: 28500 }],
-    grossAmount: 28500,
-    commissionAmount: 3420,
-    netAmount: 25080,
-    status: 'Return Requested',
-    trackingNumber: 'DHL-6619204',
-    returnReason: 'Exchange requested for size XL',
-  },
-  // Second vendor order (isolated!)
-  {
-    id: 'o6',
-    vendorId: 'v-severin',
-    orderNumber: 'MM-AW26-84905',
-    customerName: 'Nisha Thomas',
-    customerCity: 'Mumbai',
-    date: '2026-11-21',
-    items: [{ productTitle: 'Structured Calfskin Crossbody Bag', sku: 'SEV-BAG-011', size: 'One Size', qty: 1, price: 48000 }],
-    grossAmount: 48000,
-    commissionAmount: 6720,
-    netAmount: 41280,
-    status: 'Pending',
-    trackingNumber: '',
-  },
-];
-
-const INITIAL_PAYOUTS: PayoutRecord[] = [
-  {
-    id: 'pay1',
-    vendorId: 'v-veron',
-    date: '2026-11-01',
-    amount: 145000,
-    method: 'HDFC Bank •••• 8841',
-    reference: 'NEFT-MM-99201',
-    status: 'Completed',
-  },
-  {
-    id: 'pay2',
-    vendorId: 'v-veron',
-    date: '2026-10-15',
-    amount: 112400,
-    method: 'HDFC Bank •••• 8841',
-    reference: 'NEFT-MM-88104',
-    status: 'Completed',
-  },
-  {
-    id: 'pay3',
-    vendorId: 'v-severin',
-    date: '2026-11-01',
-    amount: 88200,
-    method: 'ICICI Bank •••• 3109',
-    reference: 'NEFT-MM-99311',
-    status: 'Completed',
-  },
-];
-
-const REVENUE_CHART_DATA = [
-  { month: 'Jun', revenue: 185000, orders: 6 },
-  { month: 'Jul', revenue: 224000, orders: 8 },
-  { month: 'Aug', revenue: 210000, orders: 7 },
-  { month: 'Sep', revenue: 298000, orders: 11 },
-  { month: 'Oct', revenue: 342000, orders: 13 },
-  { month: 'Nov', revenue: 418500, orders: 16 },
-];
+const REVENUE_CHART_DATA: { month: string; revenue: number; orders: number }[] = [];
 
 const formatINR = (n: number) => '₹' + n.toLocaleString('en-IN');
 const CHART_TOOLTIP_STYLE = {
@@ -414,30 +130,16 @@ const CHART_TOOLTIP_STYLE = {
 // MAIN VENDOR DASHBOARD COMPONENT
 // ============================================================================
 
-export default function App() {
-  // Active Authenticated Vendor & Role (Enforces strict vendor_id RLS isolation)
-  const [activeVendorId, setActiveVendorId] = useState<string>('v-veron');
-  const [vendorOnboardingOpen, setVendorOnboardingOpen] = useState(false);
-  const [pendingVendorApp, setPendingVendorApp] = useState<{ storeName: string; gstin: string; docs: string[] } | null>(null);
-  const [newVendorForm, setNewVendorForm] = useState({ storeName: '', owner: '', email: '', gstin: '', pan: '', docs: [] as string[] });
-  const [role, setRole] = useState<VendorRole>('Owner');
+export default function App({ profile, email }: { profile: VendorProfile; email: string }) {
+  const activeVendorId = String(profile.id);
   const [activeTab, setActiveTab] = useState<SidebarTab>('overview');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // State Stores
-  const [products, setProducts] = useState<VendorProduct[]>(INITIAL_PRODUCTS);
-  const [orders, setOrders] = useState<VendorOrder[]>(INITIAL_ORDERS);
-  const [payouts, setPayouts] = useState<PayoutRecord[]>(INITIAL_PAYOUTS);
-  const [tickets, setTickets] = useState<SupportTicket[]>([
-    {
-      id: 't1',
-      vendorId: 'v-veron',
-      subject: 'AW26 Lookbook Hero Placement Inquiry',
-      category: 'Merchandising',
-      status: 'Resolved',
-      date: '2026-11-14',
-    },
-  ]);
+  const [products, setProducts] = useState<VendorProduct[]>([]);
+  const [orders, setOrders] = useState<VendorOrder[]>([]);
+  const [payouts, setPayouts] = useState<PayoutRecord[]>([]);
+  const [tickets, setTickets] = useState<SupportTicket[]>([]);
 
   // Search & Filters
   const [productSearch, setProductSearch] = useState('');
@@ -480,9 +182,8 @@ export default function App() {
   };
 
   // ============================================================================
-  // VENDOR-SCOPED SELECTORS (Strict RLS: Never expose another vendor's rows)
+  // VENDOR DASHBOARD SELECTORS
   // ============================================================================
-  const activeVendor = VENDORS.find((v) => v.id === activeVendorId) || VENDORS[0];
   const vendorProducts = useMemo(
     () => products.filter((p) => p.vendorId === activeVendorId),
     [products, activeVendorId]
@@ -594,7 +295,7 @@ export default function App() {
             : p
         )
       );
-      showToast('Product updated in Supabase catalog');
+      showToast('Product updated in this preview');
       setEditingProduct(null);
     } else {
       const newProd: VendorProduct = {
@@ -602,7 +303,7 @@ export default function App() {
         vendorId: activeVendorId,
         sku: productForm.sku.toUpperCase(),
         title: productForm.title,
-        brand: activeVendor.name,
+        brand: profile.business_name,
         category: productForm.category,
         description: productForm.description,
         price: Number(productForm.price),
@@ -713,10 +414,6 @@ export default function App() {
 
   const handleRequestPayout = (e: React.FormEvent) => {
     e.preventDefault();
-    if (role !== 'Owner') {
-      showToast('Permission denied: Only Vendor Owners can request payouts.');
-      return;
-    }
     const amt = Number(payoutAmount);
     if (!amt || amt <= 0 || amt > availableBalance) {
       showToast('Enter a valid amount within your Available Balance.');
@@ -727,7 +424,7 @@ export default function App() {
       vendorId: activeVendorId,
       date: '2026-11-21',
       amount: amt,
-      method: activeVendor.bankAccount,
+      method: 'Unavailable',
       reference: 'REQ-' + Math.floor(10000 + Math.random() * 90000),
       status: 'Processing',
     };
@@ -752,7 +449,7 @@ export default function App() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${activeVendor.name.toLowerCase().replace(/\s+/g, '_')}_sales_report.csv`;
+    a.download = `${profile.business_name.toLowerCase().replace(/\s+/g, '_')}_sales_report.csv`;
     a.click();
     URL.revokeObjectURL(url);
     showToast('Sales report CSV downloaded');
@@ -813,41 +510,9 @@ export default function App() {
           </div>
         </div>
 
-        {/* Vendor Session Switcher (Demonstrates strict RLS isolation) */}
-        <div className="p-4 border-b border-brand-border bg-brand-bg/70">
-          <p className="text-[10px] uppercase tracking-[0.12em] text-brand-muted mb-1.5 flex items-center gap-1">
-            <Shield className="w-3 h-3 text-brand-accent" /> Authenticated Store
-          </p>
-          <select
-            value={activeVendorId}
-            onChange={(e) => {
-              setActiveVendorId(e.target.value);
-              setSelectedOrder(null);
-              showToast('Switched isolated vendor session');
-            }}
-            className="w-full px-2.5 py-1.5 bg-brand-surface border border-brand-border text-[11px] font-medium uppercase tracking-[0.08em] focus:outline-none"
-          >
-            {VENDORS.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.name}
-              </option>
-            ))}
-          </select>
-          <div className="flex items-center justify-between mt-2 text-[10px] text-brand-muted">
-            <span>Role:</span>
-            <button
-              onClick={() => setRole(role === 'Owner' ? 'Manager' : 'Owner')}
-              className="px-2 py-0.5 border border-brand-border bg-brand-surface text-brand-ink uppercase tracking-[0.08em] hover:border-brand-primary-hover"
-            >
-              {role}
-            </button>
-          </div>
-          <button
-            onClick={() => setVendorOnboardingOpen(true)}
-            className="w-full mt-2 py-1.5 border border-brand-primary text-[10px] uppercase tracking-[0.1em] hover:bg-brand-primary-hover hover:text-brand-white transition-colors"
-          >
-            + Register New Vendor
-          </button>
+        <div className="p-4 border-b border-brand-border bg-brand-bg/70 space-y-1">
+          <p className="font-medium">{profile.business_name}</p>
+          <p className="text-xs text-brand-muted break-all">{email}</p>
         </div>
 
         <nav className="flex-1 overflow-y-auto p-4 space-y-6">
@@ -913,7 +578,7 @@ export default function App() {
                 {NAV_GROUPS.flatMap((g) => g.items).find((i) => i.id === activeTab)?.title}
               </h1>
               <p className="text-[11px] text-brand-secondary hidden sm:block">
-                {activeVendor.name} · RLS Scoped ({role})
+                {profile.business_name}
               </p>
             </div>
           </div>
@@ -947,12 +612,10 @@ export default function App() {
               {/* 6 KPI Cards */}
               <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
                 {[
-                  { label: 'Total Sales', value: formatINR(totalSales), sub: '+18.4% vs last mo', icon: <IndianRupee className="w-4 h-4 text-brand-accent" /> },
-                  { label: 'Total Orders', value: String(vendorOrders.length), sub: 'Last 30 days', icon: <ShoppingCart className="w-4 h-4 text-brand-accent" /> },
+                  { label: 'Total Sales', value: formatINR(totalSales), sub: 'Recorded sales', icon: <IndianRupee className="w-4 h-4 text-brand-accent" /> },
+                  { label: 'Total Orders', value: String(vendorOrders.length), sub: 'Recorded orders', icon: <ShoppingCart className="w-4 h-4 text-brand-accent" /> },
                   { label: 'Total Products', value: String(vendorProducts.length), sub: `${lowStockProducts.length} low stock`, icon: <Package className="w-4 h-4 text-brand-accent" /> },
                   { label: 'Pending Orders', value: String(pendingOrdersCount), sub: 'Awaiting dispatch', icon: <Clock className="w-4 h-4 text-brand-accent" /> },
-                  { label: 'Monthly Revenue', value: formatINR(418500), sub: 'Nov 2026', icon: <Wallet className="w-4 h-4 text-brand-accent" /> },
-                  { label: 'Sales Growth', value: '+22.4%', sub: 'MoM trajectory', icon: <TrendingUp className="w-4 h-4 text-brand-accent" /> },
                 ].map((kpi) => (
                   <div key={kpi.label} className="bg-brand-surface border border-brand-border p-5 space-y-2">
                     <div className="flex items-center justify-between">
@@ -978,7 +641,7 @@ export default function App() {
                       <p className="text-[12px] text-brand-muted">6-month gross merchandise volume</p>
                     </div>
                     <span className="px-2.5 py-1 bg-brand-bg border border-brand-border text-[10px] uppercase tracking-[0.1em] text-brand-primary">
-                      +22.4% Growth
+                      Sales history
                     </span>
                   </div>
                   <div className="h-72">
@@ -1221,7 +884,7 @@ export default function App() {
                   {editingProduct ? `Edit: ${editingProduct.title}` : 'Add New Product'}
                 </h2>
                 <span className="text-[11px] uppercase tracking-[0.12em] text-brand-primary">
-                  Brand: {activeVendor.name}
+                  Brand: {profile.business_name}
                 </span>
               </div>
 
@@ -1637,7 +1300,7 @@ export default function App() {
                   Verified Store Customers
                 </h2>
                 <span className="text-[11px] text-brand-muted">
-                  Isolated to {activeVendor.name} orders only
+                  Isolated to {profile.business_name} orders only
                 </span>
               </div>
               <table className="w-full text-left text-[12px]">
@@ -1724,7 +1387,7 @@ export default function App() {
                 </div>
                 <div className="bg-brand-surface border border-brand-border p-5">
                   <p className="text-[10px] uppercase tracking-[0.12em] text-brand-muted">
-                    Platform Commission ({Math.round(activeVendor.commissionRate * 100)}%)
+                    Platform Commission
                   </p>
                   <p className="text-2xl font-semibold mt-2">{formatINR(totalCommission)}</p>
                 </div>
@@ -1744,7 +1407,7 @@ export default function App() {
                     Settlement &amp; Payouts
                   </h2>
                   <p className="text-[12px] text-brand-muted">
-                    Bank: {activeVendor.bankAccount} · Lifetime settled: {formatINR(completedPayouts)}
+                    Lifetime settled: {formatINR(completedPayouts)}
                   </p>
                 </div>
                 <div className="flex gap-3">
@@ -1829,30 +1492,25 @@ export default function App() {
           {activeTab === 'settings' && (
             <div className="bg-brand-surface border border-brand-border p-6 sm:p-8 max-w-3xl space-y-6">
               <h2 className="font-serif text-2xl font-light border-b border-brand-border pb-4">
-                Store Settings &amp; Access Control
+                Store details
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13px]">
                 <div className="p-4 bg-brand-bg border border-brand-border">
                   <p className="text-[10px] uppercase tracking-[0.12em] text-brand-muted">Store Name</p>
-                  <p className="font-medium mt-1">{activeVendor.name}</p>
+                  <p className="font-medium mt-1">{profile.business_name}</p>
                 </div>
                 <div className="p-4 bg-brand-bg border border-brand-border">
                   <p className="text-[10px] uppercase tracking-[0.12em] text-brand-muted">GSTIN</p>
-                  <p className="font-mono mt-1">{activeVendor.gstin}</p>
+                  <p className="font-mono mt-1">{profile.tax_number || '—'}</p>
                 </div>
                 <div className="p-4 bg-brand-bg border border-brand-border">
-                  <p className="text-[10px] uppercase tracking-[0.12em] text-brand-muted">Active Role</p>
-                  <p className="font-medium mt-1">{role} (Vendor ID: {activeVendor.id})</p>
+                  <p className="text-[10px] uppercase tracking-[0.12em] text-brand-muted">Vendor Profile ID</p>
+                  <p className="font-medium mt-1">{profile.id}</p>
                 </div>
                 <div className="p-4 bg-brand-bg border border-brand-border">
                   <p className="text-[10px] uppercase tracking-[0.12em] text-brand-muted">Settlement Bank</p>
-                  <p className="font-medium mt-1">{activeVendor.bankAccount}</p>
+                  <p className="font-medium mt-1">Unavailable</p>
                 </div>
-              </div>
-              <div className="p-4 border border-brand-border text-[12px] text-brand-muted">
-                Row-Level Security (RLS) policy active: queries are strictly filtered by{' '}
-                <code className="text-brand-ink">vendor_id = auth.uid()</code>. Cross-vendor data
-                access is blocked.
               </div>
             </div>
           )}
@@ -2057,7 +1715,7 @@ export default function App() {
               type="submit"
               className="w-full py-3 bg-brand-primary text-brand-white text-[11px] uppercase tracking-[0.12em]"
             >
-              Confirm Payout to {activeVendor.bankAccount}
+              Confirm payout
             </button>
           </form>
         </div>
@@ -2088,102 +1746,6 @@ export default function App() {
               </button>
             ))}
           </div>
-        </div>
-      )}
-
-      {/* Vendor Pending Approval Lock Screen */}
-      {pendingVendorApp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-primary/75">
-          <div className="bg-brand-surface border border-brand-primary max-w-md w-full p-8 space-y-4 text-center">
-            <span className="inline-block px-3 py-1 bg-brand-bg border border-brand-accent text-brand-primary text-[10px] uppercase tracking-[0.14em]">
-              Pending Admin Approval
-            </span>
-            <h3 className="font-serif text-3xl font-light">{pendingVendorApp.storeName}</h3>
-            <p className="text-[12px] text-brand-muted leading-relaxed">
-              Your GSTIN ({pendingVendorApp.gstin}) and {pendingVendorApp.docs.length} verification
-              document(s) have been submitted. Dashboard access is locked until Admin approval.
-            </p>
-            <button
-              onClick={() => {
-                setPendingVendorApp(null);
-                showToast('Returned to approved vendor session');
-              }}
-              className="px-6 py-3 bg-brand-primary text-brand-white text-[11px] uppercase tracking-[0.12em]"
-            >
-              Return to Approved Store
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Vendor Registration & Document Upload Modal */}
-      {vendorOnboardingOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-primary/50">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!newVendorForm.storeName.trim() || !newVendorForm.gstin.trim()) return;
-              setPendingVendorApp({
-                storeName: newVendorForm.storeName.trim(),
-                gstin: newVendorForm.gstin.trim(),
-                docs: newVendorForm.docs.length ? newVendorForm.docs : ['GST_Certificate.pdf'],
-              });
-              setVendorOnboardingOpen(false);
-              showToast('Vendor application submitted — Pending Approval');
-            }}
-            className="bg-brand-surface border border-brand-primary max-w-md w-full p-6 space-y-4"
-          >
-            <div className="flex justify-between items-center pb-2 border-b border-brand-border">
-              <h3 className="text-[13px] font-semibold uppercase tracking-[0.12em]">
-                Vendor Registration
-              </h3>
-              <button type="button" onClick={() => setVendorOnboardingOpen(false)}>
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <input
-              type="text"
-              required
-              placeholder="Store / Atelier Name"
-              value={newVendorForm.storeName}
-              onChange={(e) => setNewVendorForm({ ...newVendorForm, storeName: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-border text-[12px]"
-            />
-            <input
-              type="text"
-              required
-              placeholder="GSTIN (e.g., 27AABCV4829L1Z5)"
-              value={newVendorForm.gstin}
-              onChange={(e) => setNewVendorForm({ ...newVendorForm, gstin: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-border text-[12px]"
-            />
-            <input
-              type="text"
-              required
-              placeholder="PAN Number"
-              value={newVendorForm.pan}
-              onChange={(e) => setNewVendorForm({ ...newVendorForm, pan: e.target.value })}
-              className="w-full px-3 py-2 border border-brand-border text-[12px]"
-            />
-            <label className="block border border-dashed border-brand-primary p-3 text-center text-[11px] uppercase cursor-pointer bg-brand-bg">
-              Upload GST / PAN / Cheque Documents ({newVendorForm.docs.length} selected)
-              <input
-                type="file"
-                multiple
-                onChange={(e) => {
-                  const names = Array.from(e.target.files || []).map((f) => f.name);
-                  setNewVendorForm((prev) => ({ ...prev, docs: [...prev.docs, ...names] }));
-                }}
-                className="hidden"
-              />
-            </label>
-            <button
-              type="submit"
-              className="w-full py-3 bg-brand-primary text-brand-white text-[11px] uppercase tracking-[0.12em]"
-            >
-              Submit Application
-            </button>
-          </form>
         </div>
       )}
 

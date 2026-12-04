@@ -1,4 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import { SignIn, SignOut, VendorRegistration } from '../api/AccountForms';
+import { Session } from '../api/useSession';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Search,
   Heart,
@@ -690,7 +692,11 @@ const calcDiscountPct = (price: number, original?: number) =>
 // MAIN APPLICATION
 // ============================================================================
 
-export default function App() {
+export default function App({ session, openApplication, onCloseApplication }: {
+  session: Session;
+  openApplication: boolean;
+  onCloseApplication: () => void;
+}) {
   // Navigation & View State
   const [view, setView] = useState<ViewMode>('home');
   const [selectedProductId, setSelectedProductId] = useState<string>('mm-01');
@@ -702,26 +708,15 @@ export default function App() {
   const [bagOpen, setBagOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [authUser, setAuthUser] = useState<{ name: string; email: string } | null>({
-    name: 'Aarav Mehta',
-    email: 'aarav.mehta@atelier-client.in',
-  });
-  const [authTab, setAuthTab] = useState<'login' | 'register' | 'reset'>('login');
-  const [authEmail, setAuthEmail] = useState('');
-  const [authPassword, setAuthPassword] = useState('');
-  const [authName, setAuthName] = useState('');
+  const [vendorApplicationOpen, setVendorApplicationOpen] = useState(false);
+  const authUser = session.user;
+  useEffect(() => {
+    if (session.expired && !openApplication) setAccountOpen(true);
+  }, [session.expired, openApplication]);
   const [customerOrders, setCustomerOrders] = useState<
-    { id: string; date: string; total: number; status: string; payment: string; itemsCount: number }[]
-  >([
-    {
-      id: 'MM-AW26-84755',
-      date: '2026-11-15',
-      total: 64000,
-      status: 'Delivered',
-      payment: 'Razorpay (Verified)',
-      itemsCount: 1,
-    },
-  ]);
+    { id: string; date: string; total: number; status: string; payment: string; itemsCount: number; customerId?: number }[]
+  >([]);
+  const accountOrders = authUser ? customerOrders.filter((order) => order.customerId === authUser.id) : [];
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   // Homepage Tabs & Interactive State
@@ -1045,6 +1040,7 @@ export default function App() {
       setOrderNumber(code);
       setCustomerOrders((prev) => [
         {
+          customerId: authUser?.id,
           id: code,
           date: '2026-11-21',
           total,
@@ -3307,26 +3303,18 @@ export default function App() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-sans-ed text-[11px] uppercase tracking-[0.12em] font-medium">
-                      {authUser.name}
+                      {authUser.full_name}
                     </p>
                     <p className="text-brand-muted text-[12px]">{authUser.email}</p>
                   </div>
-                  <button
-                    onClick={() => {
-                      setAuthUser(null);
-                      showToast('Signed out');
-                    }}
-                    className="px-3 py-1.5 border border-brand-border hover:border-brand-primary-hover font-sans-ed text-[10px] uppercase tracking-[0.1em]"
-                  >
-                    Sign Out
-                  </button>
+                  <SignOut session={session} />
                 </div>
 
                 <div className="space-y-2.5">
                   <p className="font-sans-ed text-[10px] uppercase tracking-[0.12em] text-brand-muted">
-                    Order History ({customerOrders.length})
+                    Order History ({accountOrders.length})
                   </p>
-                  {customerOrders.map((ord) => (
+                  {accountOrders.map((ord) => (
                     <div key={ord.id} className="p-3.5 border border-brand-border bg-brand-bg flex justify-between items-center">
                       <div>
                         <p className="font-sans-ed text-[11px] font-medium">{ord.id}</p>
@@ -3357,78 +3345,28 @@ export default function App() {
                 </div>
               </div>
             ) : (
-              <div className="space-y-4">
-                <div className="flex border-b border-brand-border text-[11px] font-sans-ed uppercase tracking-[0.12em]">
-                  {(['login', 'register', 'reset'] as const).map((t) => (
-                    <button
-                      key={t}
-                      onClick={() => setAuthTab(t)}
-                      className={`flex-1 py-2.5 border-b-2 ${
-                        authTab === t ? 'border-brand-primary text-brand-ink' : 'border-transparent text-brand-muted'
-                      }`}
-                    >
-                      {t === 'login' ? 'Sign In' : t === 'register' ? 'Register' : 'Reset'}
-                    </button>
-                  ))}
-                </div>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (authTab === 'reset') {
-                      showToast('Password reset link sent to ' + (authEmail || 'your email'));
-                      setAuthTab('login');
-                      return;
-                    }
-                    setAuthUser({
-                      name: authName.trim() || 'Aarav Mehta',
-                      email: authEmail.trim() || 'aarav.mehta@atelier-client.in',
-                    });
-                    showToast(authTab === 'register' ? 'Account created & signed in' : 'Signed in');
-                  }}
-                  className="space-y-3"
-                >
-                  {authTab === 'register' && (
-                    <input
-                      type="text"
-                      required
-                      value={authName}
-                      onChange={(e) => setAuthName(e.target.value)}
-                      placeholder="FULL NAME"
-                      className="w-full px-3.5 py-2.5 border border-brand-border text-[12px]"
-                    />
-                  )}
-                  <input
-                    type="email"
-                    required
-                    value={authEmail}
-                    onChange={(e) => setAuthEmail(e.target.value)}
-                    placeholder="EMAIL ADDRESS"
-                    className="w-full px-3.5 py-2.5 border border-brand-border text-[12px]"
-                  />
-                  {authTab !== 'reset' && (
-                    <input
-                      type="password"
-                      required
-                      value={authPassword}
-                      onChange={(e) => setAuthPassword(e.target.value)}
-                      placeholder="PASSWORD"
-                      className="w-full px-3.5 py-2.5 border border-brand-border text-[12px]"
-                    />
-                  )}
-                  <button
-                    type="submit"
-                    className="w-full py-3 bg-brand-primary text-brand-white font-sans-ed text-[11px] uppercase tracking-[0.12em]"
-                  >
-                    {authTab === 'login'
-                      ? 'Sign In'
-                      : authTab === 'register'
-                      ? 'Create Account'
-                      : 'Send Reset Link'}
-                  </button>
-                </form>
-              </div>
+              <SignIn session={session} customer />
             )}
+            <button className="text-sm underline" onClick={() => {
+              setAccountOpen(false);
+              setVendorApplicationOpen(true);
+            }}>Apply to become a vendor</button>
           </div>
+        </div>
+      )}
+
+      {(vendorApplicationOpen || openApplication) && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-primary/50">
+          <section role="dialog" aria-modal="true" aria-label="Vendor application" className="bg-brand-surface border border-brand-primary max-w-lg w-full p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+            <div className="flex justify-between items-center border-b border-brand-border pb-3">
+              <h3 className="font-serif-ed text-2xl">Vendor application</h3>
+              <button aria-label="Close vendor application" onClick={() => {
+                setVendorApplicationOpen(false);
+                onCloseApplication();
+              }}><X className="w-4 h-4" /></button>
+            </div>
+            <VendorRegistration />
+          </section>
         </div>
       )}
 

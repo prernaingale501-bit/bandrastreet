@@ -1,3 +1,5 @@
+import VendorApplications from './VendorApplications';
+import { Session } from '../api/useSession';
 import React, { useState, useMemo } from 'react';
 import {
   LayoutDashboard,
@@ -27,7 +29,6 @@ import {
   X,
   Eye,
   EyeOff,
-  FileText,
   AlertCircle,
   Ban,
   RefreshCw,
@@ -363,9 +364,8 @@ const CHART_TOOLTIP_STYLE = {
 // MAIN ADMIN DASHBOARD
 // ============================================================================
 
-export default function App() {
+export default function App({ request }: { request: Session['request'] }) {
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
-  const [adminRole, setAdminRole] = useState<'Super Admin' | 'Compliance Moderator'>('Super Admin');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Core Marketplace State
@@ -394,8 +394,7 @@ export default function App() {
   ]);
 
   // Modals & Filters
-  const [inspectVendor, setInspectVendor] = useState<VendorRecord | null>(null);
-  const [rejectModal, setRejectModal] = useState<{ type: 'vendor' | 'product'; id: string; mode: 'reject' | 'docs' } | null>(null);
+  const [rejectModal, setRejectModal] = useState<{ id: string } | null>(null);
   const [reasonText, setReasonText] = useState('');
   const [orderFilter, setOrderFilter] = useState<string>('All');
   const [selectedOrder, setSelectedOrder] = useState<AdminOrder | null>(null);
@@ -411,8 +410,6 @@ export default function App() {
   // ============================================================================
   // COMPUTED METRICS
   // ============================================================================
-  const pendingVendors = vendors.filter((v) => v.status === 'Pending' || v.status === 'Docs Requested');
-  const activeVendorsCount = vendors.filter((v) => v.status === 'Active').length;
   const pendingProducts = products.filter((p) => p.approvalStatus === 'Pending');
 
   const getVendorCommissionRate = (vendorId: string) => {
@@ -434,26 +431,6 @@ export default function App() {
   // ============================================================================
   // ADMIN ACTIONS
   // ============================================================================
-  const verifyVendorDoc = (vendorId: string, field: 'gstVerified' | 'panVerified') => {
-    setVendors((prev) =>
-      prev.map((v) => (v.id === vendorId ? { ...v, [field]: !v[field] } : v))
-    );
-    if (inspectVendor && inspectVendor.id === vendorId) {
-      setInspectVendor({ ...inspectVendor, [field]: !inspectVendor[field] });
-    }
-    showToast('Verification status updated');
-  };
-
-  const updateVendorStatus = (vendorId: string, status: VendorStatus, reason?: string) => {
-    setVendors((prev) =>
-      prev.map((v) => (v.id === vendorId ? { ...v, status, rejectionReason: reason } : v))
-    );
-    if (inspectVendor && inspectVendor.id === vendorId) {
-      setInspectVendor({ ...inspectVendor, status, rejectionReason: reason });
-    }
-    showToast(`Vendor status updated to ${status}`);
-  };
-
   const updateProductApproval = (prodId: string, status: ProductApprovalStatus, reason?: string) => {
     setProducts((prev) =>
       prev.map((p) =>
@@ -468,15 +445,7 @@ export default function App() {
   const handleModalSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!rejectModal || !reasonText.trim()) return;
-    if (rejectModal.type === 'vendor') {
-      updateVendorStatus(
-        rejectModal.id,
-        rejectModal.mode === 'docs' ? 'Docs Requested' : 'Rejected',
-        reasonText.trim()
-      );
-    } else {
-      updateProductApproval(rejectModal.id, 'Rejected', reasonText.trim());
-    }
+    updateProductApproval(rejectModal.id, 'Rejected', reasonText.trim());
     setRejectModal(null);
     setReasonText('');
   };
@@ -490,10 +459,6 @@ export default function App() {
   };
 
   const handlePayoutAction = (payoutId: string, status: 'Approved' | 'Rejected') => {
-    if (adminRole !== 'Super Admin') {
-      showToast('Permission denied: Super Admin required for payout approval');
-      return;
-    }
     setPayouts((prev) => prev.map((p) => (p.id === payoutId ? { ...p, status } : p)));
     showToast(`Payout ${status.toLowerCase()}`);
   };
@@ -530,7 +495,7 @@ export default function App() {
       label: 'Core',
       items: [
         { id: 'dashboard', title: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
-        { id: 'vendor-applications', title: 'Vendor Applications', icon: <FileCheck2 className="w-4 h-4" />, badge: pendingVendors.length || undefined },
+        { id: 'vendor-applications', title: 'Vendor Applications', icon: <FileCheck2 className="w-4 h-4" /> },
         { id: 'all-vendors', title: 'All Vendors', icon: <Store className="w-4 h-4" /> },
         { id: 'customers', title: 'Customers', icon: <Users className="w-4 h-4" /> },
       ],
@@ -640,21 +605,16 @@ export default function App() {
                 {SIDEBAR_GROUPS.flatMap((g) => g.items).find((i) => i.id === activeTab)?.title}
               </h1>
               <p className="text-[11px] text-brand-secondary hidden sm:block">
-                Global Marketplace Governance · Supabase Admin RBAC
+                Marketplace Administration
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <button
-              onClick={() =>
-                setAdminRole(adminRole === 'Super Admin' ? 'Compliance Moderator' : 'Super Admin')
-              }
-              className="px-3 py-1.5 border border-brand-border bg-brand-bg text-brand-ink text-[10px] uppercase tracking-[0.12em] flex items-center gap-1.5"
-            >
+            <span className="px-3 py-1.5 border border-brand-border bg-brand-bg text-brand-ink text-[10px] uppercase tracking-[0.12em] flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-brand-accent" />
-              {adminRole}
-            </button>
+              Super Admin
+            </span>
             <button
               onClick={() => downloadReportCSV('marketplace_executive_report')}
               className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 bg-brand-primary-hover text-brand-white hover:bg-brand-primary text-[11px] uppercase tracking-[0.12em]"
@@ -676,8 +636,6 @@ export default function App() {
                   { label: 'Platform Revenue', value: formatINR(totalPlatformRevenue) },
                   { label: 'Total Orders', value: String(orders.length + 153) },
                   { label: 'Total Customers', value: '1,284' },
-                  { label: 'Active Vendors', value: String(activeVendorsCount) },
-                  { label: 'Pending Vendors', value: String(pendingVendors.length) },
                   { label: 'Product Queue', value: String(pendingProducts.length) },
                 ].map((kpi) => (
                   <div key={kpi.label} className="bg-brand-surface border border-brand-border p-4 space-y-1.5">
@@ -779,166 +737,8 @@ export default function App() {
           {/* ---------------------------------------------------------------- */}
           {/* 2. VENDOR APPLICATIONS (APPROVAL INTERFACE)                      */}
           {/* ---------------------------------------------------------------- */}
-          {activeTab === 'vendor-applications' && (
-            <div className="space-y-6">
-              {pendingVendors.length === 0 ? (
-                <div className="bg-brand-surface border border-brand-border p-12 text-center text-[13px] text-brand-muted">
-                  All vendor applications have been reviewed.
-                </div>
-              ) : (
-                pendingVendors.map((v) => (
-                  <div key={v.id} className="bg-brand-surface border border-brand-border p-6 space-y-5">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-brand-border pb-4">
-                      <div>
-                        <span className="px-2 py-0.5 bg-brand-bg border border-brand-border text-[10px] uppercase tracking-[0.12em] text-brand-primary">
-                          {v.status}
-                        </span>
-                        <h2 className="font-serif text-2xl font-light mt-1">{v.name}</h2>
-                        <p className="text-[12px] text-brand-muted">
-                          Owner: {v.ownerName} · {v.email} · {v.city}
-                        </p>
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          onClick={() => updateVendorStatus(v.id, 'Active')}
-                          className="px-4 py-2 bg-brand-primary text-brand-white hover:bg-brand-primary-hover text-[11px] uppercase tracking-[0.12em]"
-                        >
-                          Approve Vendor
-                        </button>
-                        <button
-                          onClick={() => setRejectModal({ type: 'vendor', id: v.id, mode: 'docs' })}
-                          className="px-4 py-2 border border-brand-border hover:border-brand-primary-hover text-[11px] uppercase tracking-[0.12em]"
-                        >
-                          Request Docs
-                        </button>
-                        <button
-                          onClick={() => setRejectModal({ type: 'vendor', id: v.id, mode: 'reject' })}
-                          className="px-4 py-2 border border-brand-border text-brand-muted hover:text-brand-primary text-[11px] uppercase tracking-[0.12em]"
-                        >
-                          Reject
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-[12px]">
-                      <div className="p-4 bg-brand-bg border border-brand-border flex items-center justify-between">
-                        <div>
-                          <p className="text-[10px] uppercase tracking-[0.12em] text-brand-muted">GSTIN</p>
-                          <p className="font-mono font-medium mt-0.5">{v.gstin}</p>
-                        </div>
-                        <button
-                          onClick={() => verifyVendorDoc(v.id, 'gstVerified')}
-                          className={`px-2.5 py-1 text-[10px] uppercase border ${
-                            v.gstVerified
-                              ? 'bg-brand-primary text-brand-white border-brand-primary'
-                              : 'bg-brand-surface border-brand-border'
-                          }`}
-                        >
-                          {v.gstVerified ? 'Verified' : 'Verify GST'}
-                        </button>
-                      </div>
-
-                      <div className="p-4 bg-brand-bg border border-brand-border flex items-center justify-between">
-                        <div>
-                          <p className="text-[10px] uppercase tracking-[0.12em] text-brand-muted">PAN Number</p>
-                          <p className="font-mono font-medium mt-0.5">{v.pan}</p>
-                        </div>
-                        <button
-                          onClick={() => verifyVendorDoc(v.id, 'panVerified')}
-                          className={`px-2.5 py-1 text-[10px] uppercase border ${
-                            v.panVerified
-                              ? 'bg-brand-primary text-brand-white border-brand-primary'
-                              : 'bg-brand-surface border-brand-border'
-                          }`}
-                        >
-                          {v.panVerified ? 'Verified' : 'Verify PAN'}
-                        </button>
-                      </div>
-
-                      <div className="p-4 bg-brand-bg border border-brand-border">
-                        <p className="text-[10px] uppercase tracking-[0.12em] text-brand-muted mb-1">
-                          Submitted Documents
-                        </p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {v.documents.map((doc) => (
-                            <span
-                              key={doc}
-                              onClick={() => showToast(`Opened ${doc}`)}
-                              className="px-2 py-0.5 bg-brand-surface border border-brand-border text-[10px] cursor-pointer hover:border-brand-primary-hover inline-flex items-center gap-1"
-                            >
-                              <FileText className="w-3 h-3 text-brand-accent" /> {doc}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          )}
-
-          {/* ---------------------------------------------------------------- */}
-          {/* 3. ALL VENDORS (SUSPEND / REACTIVATE)                            */}
-          {/* ---------------------------------------------------------------- */}
-          {activeTab === 'all-vendors' && (
-            <div className="bg-brand-surface border border-brand-border p-6">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-[12px]">
-                  <thead>
-                    <tr className="border-b border-brand-border text-[10px] uppercase tracking-[0.12em] text-brand-muted">
-                      <th className="py-3">Vendor</th>
-                      <th className="py-3">GST / PAN</th>
-                      <th className="py-3">GMV</th>
-                      <th className="py-3">Status</th>
-                      <th className="py-3 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-brand-border">
-                    {vendors.map((v) => (
-                      <tr key={v.id} className="hover:bg-brand-bg">
-                        <td className="py-3.5">
-                          <p className="font-medium">{v.name}</p>
-                          <p className="text-[11px] text-brand-muted">{v.ownerName} · {v.city}</p>
-                        </td>
-                        <td className="py-3.5 font-mono text-[11px]">
-                          {v.gstin} ({v.gstVerified ? '✓' : 'Pending'})
-                        </td>
-                        <td className="py-3.5 font-medium">{formatINR(v.gmv)}</td>
-                        <td className="py-3.5">
-                          <span className="px-2 py-0.5 border border-brand-border bg-brand-bg text-[10px] uppercase">
-                            {v.status}
-                          </span>
-                        </td>
-                        <td className="py-3.5 text-right space-x-2">
-                          <button
-                            onClick={() => setInspectVendor(v)}
-                            className="px-3 py-1 border border-brand-border text-[10px] uppercase"
-                          >
-                            Inspect
-                          </button>
-                          {v.status === 'Active' ? (
-                            <button
-                              onClick={() => updateVendorStatus(v.id, 'Suspended')}
-                              className="px-3 py-1 border border-brand-border text-brand-muted hover:text-brand-primary text-[10px] uppercase"
-                            >
-                              Suspend
-                            </button>
-                          ) : (
-                            <button
-                              onClick={() => updateVendorStatus(v.id, 'Active')}
-                              className="px-3 py-1 bg-brand-primary text-brand-white text-[10px] uppercase"
-                            >
-                              Reactivate
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+          {(activeTab === 'vendor-applications' || activeTab === 'all-vendors') && (
+            <VendorApplications key={activeTab} request={request} initialStatus={activeTab === 'vendor-applications' ? 'pending' : ''} />
           )}
 
           {/* ---------------------------------------------------------------- */}
@@ -1003,7 +803,7 @@ export default function App() {
                             )}
                             {p.approvalStatus !== 'Rejected' && (
                               <button
-                                onClick={() => setRejectModal({ type: 'product', id: p.id, mode: 'reject' })}
+                                onClick={() => setRejectModal({ id: p.id })}
                                 className="px-3 py-1 border border-brand-border text-[10px] uppercase"
                               >
                                 Reject
@@ -1443,9 +1243,9 @@ export default function App() {
           {activeTab === 'notifications' && (
             <div className="bg-brand-surface border border-brand-border p-6 max-w-2xl space-y-3 text-[12px]">
               <h2 className="text-[12px] uppercase tracking-[0.12em] font-semibold">Admin Alerts</h2>
-              <div className="p-3.5 bg-brand-bg border border-brand-border">
-                {pendingVendors.length} vendor applications awaiting GST/PAN verification.
-              </div>
+              <button className="underline" onClick={() => setActiveTab('vendor-applications')}>
+                Review pending vendor applications
+              </button>
               <div className="p-3.5 bg-brand-bg border border-brand-border">
                 {pendingProducts.length} new products submitted for catalog review.
               </div>
@@ -1455,14 +1255,9 @@ export default function App() {
           {activeTab === 'website-settings' && (
             <div className="bg-brand-surface border border-brand-border p-6 max-w-2xl space-y-4 text-[12px]">
               <h2 className="text-[12px] uppercase tracking-[0.12em] font-semibold">
-                Website &amp; Supabase Admin Permissions
+                Admin permissions
               </h2>
-              <p className="text-brand-muted">
-                Current Role: <strong className="text-brand-ink">{adminRole}</strong>. Admin-only
-                Supabase RLS policies restrict vendor approvals, commission overrides, and payout
-                settlements to authenticated <code className="text-brand-ink">role = 'admin'</code>{' '}
-                sessions.
-              </p>
+              <p className="text-brand-muted">Vendor application access requires a Laravel super admin account.</p>
             </div>
           )}
         </main>
@@ -1475,14 +1270,14 @@ export default function App() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-primary/50">
           <form onSubmit={handleModalSubmit} className="bg-brand-surface border border-brand-primary max-w-md w-full p-6 space-y-4">
             <h3 className="text-[13px] font-semibold uppercase tracking-[0.12em]">
-              {rejectModal.mode === 'docs' ? 'Request Additional Documents' : 'Provide Rejection Reason'}
+              Provide Rejection Reason
             </h3>
             <textarea
               rows={3}
               required
               value={reasonText}
               onChange={(e) => setReasonText(e.target.value)}
-              placeholder="Enter clear reason or required document details..."
+              placeholder="Enter a rejection reason"
               className="w-full p-3 border border-brand-border text-[12px]"
             />
             <div className="flex justify-end gap-2">
@@ -1529,23 +1324,6 @@ export default function App() {
                 ))}
               </select>
             </div>
-          </div>
-        </div>
-      )}
-
-      {inspectVendor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-primary/50">
-          <div className="bg-brand-surface border border-brand-primary max-w-md w-full p-6 space-y-4 text-[12px]">
-            <div className="flex justify-between items-center pb-2 border-b border-brand-border">
-              <h3 className="font-semibold uppercase tracking-[0.1em]">{inspectVendor.name}</h3>
-              <button onClick={() => setInspectVendor(null)}>
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p>Owner: {inspectVendor.ownerName}</p>
-            <p>GSTIN: {inspectVendor.gstin} ({inspectVendor.gstVerified ? 'Verified' : 'Unverified'})</p>
-            <p>PAN: {inspectVendor.pan} ({inspectVendor.panVerified ? 'Verified' : 'Unverified'})</p>
-            <p>Status: {inspectVendor.status}</p>
           </div>
         </div>
       )}
