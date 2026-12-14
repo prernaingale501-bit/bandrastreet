@@ -9,6 +9,12 @@ interface Credentials {
 const expiredMessage = 'Your session has ended. Sign in again to continue.';
 const roles = { website: 'customer', vendor: 'vendor', admin: 'super_admin' };
 
+function canAccess(user: User | null | undefined, panel: Panel): user is User {
+  return Boolean(user && Number.isSafeInteger(user.id) && typeof user.full_name === 'string' &&
+    typeof user.email === 'string' && user.role === roles[panel] &&
+    (panel !== 'vendor' || user.vendor_profile?.status === 'approved'));
+}
+
 export function useSession(panel: Panel) {
   const key = `bandra-street-token-${panel}`;
   const token = useRef(localStorage.getItem(key));
@@ -39,19 +45,20 @@ export function useSession(panel: Panel) {
 
   const restore = useCallback(async (signal?: AbortSignal) => {
     if (!token.current) return;
+    const restoringToken = token.current;
     setChecking(true);
     setError('');
     try {
       const current = await request<User>('/auth/me', { signal });
-      if (signal?.aborted) return;
-      if (current.role !== roles[panel] || (panel === 'vendor' && current.vendor_profile?.status !== 'approved')) {
+      if (signal?.aborted || token.current !== restoringToken) return;
+      if (!canAccess(current, panel)) {
         clear();
         setError('This account cannot access this panel.');
       } else {
         setUser(current);
       }
     } catch (error) {
-      if (!signal?.aborted && token.current) setError(errorMessage(error));
+      if (!signal?.aborted && token.current === restoringToken) setError(errorMessage(error));
     } finally {
       if (!signal?.aborted) setChecking(false);
     }
@@ -68,7 +75,10 @@ export function useSession(panel: Panel) {
       method: 'POST',
       body: path === '/auth/login' ? { ...body, panel } : body,
     });
-    if (result.user.role !== roles[panel] || (panel === 'vendor' && result.user.vendor_profile?.status !== 'approved')) {
+    if (typeof result?.token !== 'string' || !result.token.trim()) {
+      throw new Error('The API returned an invalid session.');
+    }
+    if (!canAccess(result.user, panel)) {
       throw new Error('This account cannot access this panel.');
     }
     localStorage.setItem(key, result.token);

@@ -37,6 +37,10 @@ export default function VendorApplications({ request, initialStatus }: {
     request<VendorPage>(`/admin/vendors?${query}`, { signal: controller.signal })
       .then((result) => {
         if (controller.signal.aborted) return;
+        if (!Array.isArray(result?.data) || !Number.isSafeInteger(result.last_page) || result.last_page < 1 ||
+            result.data.some((vendor) => !vendor?.user)) {
+          throw new Error('The API returned an invalid vendor list.');
+        }
         if (page > result.last_page) setPage(result.last_page);
         else setList(result);
       })
@@ -105,6 +109,7 @@ export default function VendorApplications({ request, initialStatus }: {
 
   return (
     <section className="bg-brand-surface border border-brand-border p-4 sm:p-6 space-y-4 text-sm">
+      <h2 className="font-serif text-2xl">Vendor applications</h2>
       <label className="block max-w-xs">
         Application status
         <select className={fieldClass} value={status} disabled={busy} onChange={(event) => {

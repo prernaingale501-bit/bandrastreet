@@ -29,4 +29,4 @@ Copy `.env.example` to `.env.local`. Set `VITE_API_URL` to the Laravel origin, w
 - In **Admin Dashboard**, sign in as a super admin and open **Vendor Applications** to review, approve, or reject submissions.
 - In **Vendor Portal**, sign in after the application is approved.
 
-For GitHub Pages, set the repository Actions variable `VITE_API_URL` to the public HTTPS API origin and allow the GitHub Pages origin in Laravel. Vite reads the API URL at build time. Catalog, orders, and payouts are frontend previews.
+For GitHub Pages, set the repository Actions variable `VITE_API_URL` to the public HTTPS API origin and allow the GitHub Pages origin in Laravel. Vite reads the API URL at build time. The catalog is bundled with the site. Customers sign in before using the bag, wishlist or checkout. Bag and wishlist selections are saved per customer in the current browser, and coupon amounts are estimates. Checkout, order history, seller operations and admin commerce tools require the production backend. See [marketplace QA](QA_REPORT.md) for the tested routes and integration requirements.

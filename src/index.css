@@ -88,3 +88,20 @@
 .animate-hotspot-ring {
   animation: pulseDot 2.2s infinite ease-in-out;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-zoom,
+  .animate-hotspot-ring {
+    animation: none;
+  }
+}
+
+html {
+  scroll-padding-top: 5rem;
+}
+
+@media (max-width: 767px) {
+  html {
+    scroll-padding-bottom: 4rem;
+  }
+}

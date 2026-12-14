@@ -41,7 +41,19 @@ export class ApiError extends Error {
   }
 }
 
-const baseUrl = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
+const configuredOrigin = import.meta.env.VITE_API_URL?.trim();
+const baseUrl = (configuredOrigin || (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '')).replace(/\/+$/, '');
+
+function getApiOrigin() {
+  if (!baseUrl) throw new Error('Account services are currently unavailable.');
+  const url = new URL(baseUrl);
+  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password ||
+      url.pathname !== '/' || url.search || url.hash ||
+      (window.location.protocol === 'https:' && url.protocol !== 'https:')) {
+    throw new Error('Account services require a valid API origin.');
+  }
+  return url.origin;
+}
 
 export async function api<T>(
   path: string,
@@ -52,14 +64,15 @@ export async function api<T>(
     signal?: AbortSignal;
   } = {},
 ): Promise<T> {
+  const origin = getApiOrigin();
   let response: Response;
   try {
-    response = await fetch(`${baseUrl}/api/v1${path}`, {
+    response = await fetch(`${origin}/api/v1${path}`, {
       method,
       signal,
       headers: {
         Accept: 'application/json',
-        'Content-Type': 'application/json',
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
@@ -74,6 +87,7 @@ export async function api<T>(
     const message = data?.message || `Request failed (${response.status}).`;
     throw new ApiError(response.status, data?.reason ? `${message} ${data.reason}` : message, data?.errors);
   }
+  if (response.status === 204) return undefined as T;
   if (!data) throw new Error('The API returned an invalid response.');
   return data;
 }
