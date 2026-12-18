@@ -37,10 +37,10 @@ export default function App() {
       ) : panelSession.user ? (
         portal === 'vendor' ? <VendorPortal session={vendor} /> : <AdminPortal session={admin} />
       ) : (
-        <main className="panel-login min-h-screen p-4 text-brand-ink" style={{ background: 'linear-gradient(135deg,#0b2c24 0%,#12372d 38%,#f7f0e4 38%)' }}>
-          <div className="max-w-md mx-auto mt-12 rounded-2xl bg-[#fffaf2] border border-[#eadfce] shadow-xl p-7 space-y-4">
+        <main className="panel-login min-h-screen p-4 text-brand-ink" style={{ background: 'linear-gradient(110deg,#0b2c24,#12372d) top/100% 220px no-repeat, #fffefc' }}>
+          <div className="max-w-md mx-auto mt-12 rounded-2xl bg-white border border-[#eee9e2] shadow-[0_24px_50px_-12px_#0b2c2466] p-7 space-y-4">
             <div className="auth-brand"><Brand /></div>
-            <h1 className="font-serif text-2xl">{panelTitle}</h1>
+            <h1 className="font-serif-ed text-4xl font-semibold text-[#12372d]">{panelTitle}</h1>
             <button className="text-sm underline" onClick={() => navigate('/')}>Back to store</button>
             <SignIn key={portal} session={panelSession} />
             {portal === 'vendor' && (

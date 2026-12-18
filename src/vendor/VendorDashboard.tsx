@@ -505,7 +505,7 @@ export default function App({ profile, email }: { profile: VendorProfile; email:
       <aside className="hidden lg:flex w-64 bg-brand-surface border-r border-brand-border flex-col shrink-0">
         <div className="h-16 px-6 border-b border-brand-border flex items-center justify-between">
           <div>
-            <p className="font-serif text-lg tracking-[0.14em] uppercase font-medium">FAUIEX TECHNOLOGIES PRIVATE LIMITED</p>
+            <p className="font-serif text-lg tracking-[0.14em] uppercase font-medium">FAUIEX CART</p>
             <p className="text-[10px] uppercase tracking-[0.14em] text-brand-primary">Vendor Portal</p>
           </div>
         </div>
@@ -1726,7 +1726,7 @@ export default function App({ profile, email }: { profile: VendorProfile; email:
           <div className="fixed inset-0 bg-brand-primary/40" onClick={() => setMobileSidebarOpen(false)} />
           <div className="relative z-10 w-64 bg-brand-surface h-full p-4 overflow-y-auto space-y-4">
             <div className="flex justify-between items-center pb-3 border-b border-brand-border">
-              <span className="font-serif text-base uppercase tracking-[0.12em]">FAUIEX TECHNOLOGIES PRIVATE LIMITED</span>
+              <span className="font-serif text-base uppercase tracking-[0.12em]">FAUIEX CART</span>
               <button onClick={() => setMobileSidebarOpen(false)}>
                 <X className="w-4 h-4" />
               </button>

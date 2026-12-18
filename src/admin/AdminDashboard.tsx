@@ -546,7 +546,7 @@ export default function App({ request }: { request: Session['request'] }) {
       <aside className="hidden lg:flex w-64 bg-brand-primary text-brand-white flex-col shrink-0">
         <div className="h-16 px-6 border-b border-brand-primary-hover flex items-center justify-between">
           <div>
-            <p className="font-serif text-lg tracking-[0.14em] uppercase">FAUIEX TECHNOLOGIES PRIVATE LIMITED</p>
+            <p className="font-serif text-lg tracking-[0.14em] uppercase">FAUIEX CART</p>
             <p className="text-[10px] uppercase tracking-[0.14em] text-brand-secondary">Enterprise Admin</p>
           </div>
         </div>

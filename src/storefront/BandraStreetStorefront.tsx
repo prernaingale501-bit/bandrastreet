@@ -122,7 +122,7 @@ interface ToastMessage {
 // ============================================================================
 
 const BRANDS = [
-  'FAUIEX TECHNOLOGIES PRIVATE LIMITED',
+  'FAUIEX CART',
   'ATELIER VÉRON',
   'SÉVÉRIN',
   'STUDIO KOTO',
@@ -140,7 +140,7 @@ const CATEGORY_CARDS = [
 const PRODUCTS: Product[] = [
   {
     id: 'mm-01',
-    brand: 'FAUIEX TECHNOLOGIES PRIVATE LIMITED',
+    brand: 'FAUIEX CART',
     title: 'Double-Breasted Cashmere Overcoat',
     subtitle: 'Architectural Tailoring — AW26',
     category: 'Women',
@@ -268,7 +268,7 @@ const PRODUCTS: Product[] = [
       'Model is 177 cm / 5\'9.5" and wears size S',
     ],
     shippingAndReturns:
-      'Delivered in a breathable cotton FAUIEX TECHNOLOGIES PRIVATE LIMITED garment bag. 14-day return policy.',
+      'Delivered in a breathable cotton FAUIEX CART garment bag. 14-day return policy.',
     tags: ['suit', 'blazer', 'trousers', 'ivory', 'tailoring'],
     reviews: [
       {
@@ -446,7 +446,7 @@ const PRODUCTS: Product[] = [
       'Model is 187 cm / 6\'1.5" and wears size M',
     ],
     shippingAndReturns:
-      'Delivered in a FAUIEX TECHNOLOGIES PRIVATE LIMITED cotton garment cover. 14-day returns.',
+      'Delivered in a FAUIEX CART cotton garment cover. 14-day returns.',
     tags: ['blazer', 'suit', 'men', 'espresso', 'wool'],
     reviews: [
       {
@@ -574,7 +574,7 @@ const PRODUCTS: Product[] = [
       'Specialist dry clean only',
     ],
     fitAndSizing: ['Dimensions: 90 cm × 90 cm'],
-    shippingAndReturns: 'Ships in FAUIEX TECHNOLOGIES PRIVATE LIMITED archival gift box.',
+    shippingAndReturns: 'Ships in FAUIEX CART archival gift box.',
     tags: ['scarf', 'silk', 'accessories'],
     reviews: [
       {
@@ -589,7 +589,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: 'mm-11',
-    brand: 'FAUIEX TECHNOLOGIES PRIVATE LIMITED',
+    brand: 'FAUIEX CART',
     title: 'Pleated Ivory Wide-Leg Trousers',
     subtitle: 'Shop the Look — AW26',
     category: 'Women',
@@ -1223,7 +1223,7 @@ export default function App({ route, session, openApplication, onCloseApplicatio
             onClick={navigateHome}
             className="font-serif-ed text-xl sm:text-[27px] tracking-[0.10em] sm:tracking-[0.16em] uppercase font-normal text-brand-white whitespace-nowrap"
           >
-            FAUIEX TECHNOLOGIES PRIVATE LIMITED
+            FAUIEX CART
           </button>
 
           {/* Right: Search, Account, Wishlist, Bag */}
@@ -1390,7 +1390,7 @@ export default function App({ route, session, openApplication, onCloseApplicatio
             <section className="relative h-[82vh] min-h-[520px] w-full overflow-hidden border-b border-brand-border">
               <img
                 src={IMG_HERO}
-                alt="FAUIEX TECHNOLOGIES PRIVATE LIMITED Autumn Winter 26 Campaign"
+                alt="FAUIEX CART Autumn Winter 26 Campaign"
                 className="absolute inset-0 w-full h-full object-cover object-center animate-hero-zoom"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-brand-primary/70 via-brand-primary/15 to-transparent" />
@@ -1741,7 +1741,7 @@ export default function App({ route, session, openApplication, onCloseApplicatio
                 <div className="relative aspect-[4/3] overflow-hidden border border-brand-border bg-brand-primary">
                   <img
                     src={IMG_M_SUIT}
-                    alt="Tailored fashion featured on FAUIEX TECHNOLOGIES PRIVATE LIMITED"
+                    alt="Tailored fashion featured on FAUIEX CART"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-brand-primary/70 via-transparent to-transparent" />
@@ -1751,7 +1751,7 @@ export default function App({ route, session, openApplication, onCloseApplicatio
                 </div>
                 <div className="max-w-xl">
                   <p className="font-sans-ed text-[11px] uppercase tracking-[0.14em] text-brand-primary mb-3">
-                    Discover FAUIEX TECHNOLOGIES PRIVATE LIMITED
+                    Discover FAUIEX CART
                   </p>
                   <h2 className="font-serif-ed text-3xl sm:text-5xl font-light leading-[1.08]">
                     Distinctive fashion, brought together.
@@ -2379,7 +2379,7 @@ export default function App({ route, session, openApplication, onCloseApplicatio
       <footer className="border-t border-brand-border bg-brand-bg mt-auto">
         <div className="max-w-[1600px] mx-auto px-4 sm:px-8 pt-14 pb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-4 space-y-3">
-            <p className="font-serif-ed text-2xl tracking-[0.16em] uppercase">FAUIEX TECHNOLOGIES PRIVATE LIMITED</p>
+            <p className="font-serif-ed text-2xl tracking-[0.16em] uppercase">FAUIEX CART</p>
             <p className="text-[13px] text-brand-muted leading-relaxed max-w-sm">
               Explore distinctive apparel, accessories, and fashion labels in one marketplace.
             </p>
@@ -2426,7 +2426,7 @@ export default function App({ route, session, openApplication, onCloseApplicatio
           </div>
         </div>
         <div className="border-t border-brand-border py-4 px-4 sm:px-8 max-w-[1600px] mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 text-[11px] text-brand-muted">
-          <p className="font-sans-ed uppercase tracking-[0.12em]">© 2026 FAUIEX TECHNOLOGIES PRIVATE LIMITED</p>
+          <p className="font-sans-ed uppercase tracking-[0.12em]">© 2026 FAUIEX CART</p>
         </div>
       </footer>
 
@@ -2760,7 +2760,7 @@ export default function App({ route, session, openApplication, onCloseApplicatio
       {mobileMenuOpen && (
         <div role="dialog" aria-modal="true" aria-label="Browse collections" className="fixed inset-0 z-50 bg-brand-surface p-6 flex flex-col overflow-y-auto">
           <div className="flex justify-between items-center pb-6 border-b border-brand-border">
-            <span className="font-serif-ed text-xl tracking-[0.14em] uppercase">FAUIEX TECHNOLOGIES PRIVATE LIMITED</span>
+            <span className="font-serif-ed text-xl tracking-[0.14em] uppercase">FAUIEX CART</span>
             <button aria-label="Close menu" onClick={() => setMobileMenuOpen(false)}>
               <X className="w-5 h-5" />
             </button>

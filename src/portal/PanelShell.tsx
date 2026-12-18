@@ -41,59 +41,67 @@ export default function PanelShell({ session, tabs, active, onChange, role, subt
     if (hit) { pick(hit[0]); setTerm(''); }
   };
 
-  const nav = (
+  const links = (
     <>
-      <div className="ps-brand"><Brand /></div>
-      <nav aria-label={`${role} sections`}>
-        {tabs.map(([k, l]) => (
-          <button key={k} aria-current={active === k ? 'page' : undefined} className={active === k ? 'on' : ''} onClick={() => pick(k)}>
-            {ICONS[k] ?? <Settings />}<span>{l}</span>
-          </button>
-        ))}
-        <button className="ps-store" onClick={() => navigate('/')}><Store /><span>View store</span></button>
-      </nav>
-      <button className="ps-logout" disabled={session.loggingOut} onClick={() => void session.logout()}>
-        <LogOut /><span>{session.loggingOut ? 'Signing out…' : 'Logout'}</span>
-      </button>
+      {tabs.map(([k, l]) => (
+        <button key={k} aria-current={active === k ? 'page' : undefined} className={active === k ? 'on' : ''} onClick={() => pick(k)}>
+          {ICONS[k] ?? <Settings />}<span>{l}</span>
+        </button>
+      ))}
+      <button onClick={() => navigate('/')}><Store /><span>View store</span></button>
+      <button disabled={session.loggingOut} onClick={() => void session.logout()}><LogOut /><span>{session.loggingOut ? 'Signing out…' : 'Logout'}</span></button>
     </>
   );
 
   return (
     <div className="panel-shell">
-      <aside className="ps-side">{nav}</aside>
-      {open && <div className="ps-drawer" onClick={() => setOpen(false)}>
-        <aside className="ps-side" onClick={e => e.stopPropagation()}>
-          <button className="ps-close" aria-label="Close menu" onClick={() => setOpen(false)}><X size={20} /></button>{nav}
-        </aside>
-      </div>}
-
-      <div className="ps-main">
-        <header className="ps-top">
+      <header className="ps-head">
+        <div className="ps-head-row">
           <button className="ps-burger" aria-label="Open menu" onClick={() => setOpen(true)}><Menu size={22} /></button>
+          <button className="ps-brand" aria-label="Go to store" onClick={() => navigate('/')}><Brand /></button>
           <form onSubmit={search} className="ps-search">
             <Search size={17} />
             <input aria-label="Jump to section" placeholder={`Search ${role.toLowerCase()} sections…`} value={term} onChange={e => setTerm(e.target.value)} />
           </form>
-          <button className="ps-bell" aria-label="Notifications" onClick={() => tabs.some(([k]) => k === 'returns') ? pick('returns') : pick('orders')}><Bell size={20} /></button>
-          <div className="ps-user">
-            <button onClick={() => setMenu(v => !v)} aria-expanded={menu} aria-haspopup="menu">
-              <span className="ps-avatar">{initials(name)}</span>
-              <span className="ps-uname">{role}</span><ChevronDown size={15} />
-            </button>
-            {menu && <div className="ps-pop" role="menu" onMouseLeave={() => setMenu(false)}>
-              <p><b>{name}</b><br />{session.user?.email}</p>
-              <button role="menuitem" onClick={() => { setMenu(false); pick('profile'); }}>Profile</button>
-              <button role="menuitem" disabled={session.loggingOut} onClick={() => void session.logout()}>Sign out</button>
-            </div>}
+          <div className="ps-actions">
+            <button className="ps-icon" aria-label="Notifications" onClick={() => tabs.some(([k]) => k === 'returns') ? pick('returns') : pick('orders')}><Bell size={20} /></button>
+            <div className="ps-user">
+              <button onClick={() => setMenu(v => !v)} aria-expanded={menu} aria-haspopup="menu">
+                <span className="ps-avatar">{initials(name)}</span>
+                <span className="ps-uname">{role}</span><ChevronDown size={15} />
+              </button>
+              {menu && <div className="ps-pop" role="menu" onMouseLeave={() => setMenu(false)}>
+                <p><b>{name}</b><br />{session.user?.email}</p>
+                <button role="menuitem" onClick={() => { setMenu(false); pick('profile'); }}>Profile</button>
+                <button role="menuitem" onClick={() => navigate('/')}>View store</button>
+                <button role="menuitem" disabled={session.loggingOut} onClick={() => void session.logout()}>Sign out</button>
+              </div>}
+            </div>
           </div>
-        </header>
+        </div>
+        <nav className="ps-nav" aria-label={`${role} sections`}>
+          <div className="ps-nav-in">
+            {tabs.map(([k, l]) => (
+              <button key={k} aria-current={active === k ? 'page' : undefined} className={active === k ? 'on' : ''} onClick={() => pick(k)}>{l}</button>
+            ))}
+            <button className="ps-store" onClick={() => navigate('/')}><Store size={15} />View store</button>
+          </div>
+        </nav>
+      </header>
 
-        <main className="ps-content">
-          <div className="ps-crumb">{role} <span>›</span> {current}{subtitle ? <em> · {subtitle}</em> : null}</div>
-          {session.error && <p role="alert" className="text-red-700 text-sm mb-3">{session.error}</p>}
-          {children}
-        </main>
-      </div>
+      {open && <div className="ps-drawer" onClick={() => setOpen(false)}>
+        <aside className="ps-sheet" onClick={e => e.stopPropagation()}>
+          <button className="ps-close" aria-label="Close menu" onClick={() => setOpen(false)}><X size={20} /></button>
+          <div className="ps-brand"><Brand /></div>
+          <div className="menu-links">{links}</div>
+        </aside>
+      </div>}
+
+      <main className="ps-content">
+        <div className="ps-crumb">{role} <span>›</span> <b>{current}</b>{subtitle ? <em> · {subtitle}</em> : null}</div>
+        {session.error && <p role="alert" className="text-red-700 text-sm mb-3">{session.error}</p>}
+        {children}
+      </main>
     </div>
   );
 }

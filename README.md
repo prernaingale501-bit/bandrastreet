@@ -2,7 +2,7 @@
 
 React + TypeScript + Tailwind frontend for the Bandra Street multi-vendor marketplace. It contains **no product, order or report data of its own**: every screen reads and writes through the Laravel REST API described in `FRONTEND.md` / the Postman collection.
 
-Marketplace operated by **FAUIEX TECHNOLOGIES PRIVATE LIMITED**, Office No. 303, Devavrata Premises CSL, Navi Mumbai, Thane, Maharashtra 400703 · GSTIN **27AAFCF7355P1ZX** (details live in `src/company.ts` and appear in the footer, `/#/about` and checkout).
+Marketplace operated by **FAUIEX CART**, Office No. 303, Devavrata Premises CSL, Navi Mumbai, Thane, Maharashtra 400703 · GSTIN **27AAFCF7355P1ZX** (details live in `src/company.ts` and appear in the footer, `/#/about` and checkout).
 
 ## Run locally
 ```bash

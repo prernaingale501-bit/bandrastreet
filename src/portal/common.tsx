@@ -39,7 +39,7 @@ const metricIcon = (k: string) => {
 export function Welcome({ name, children }: { name?: string; children?: ReactNode }) {
   return (
     <div className="pd-welcome">
-      <div><h1>Welcome back, {name?.split(' ')[0] || 'there'}! 👋</h1><p>Here's what's happening with your store today.</p></div>
+      <div><h1>Welcome back, {name?.split(' ')[0] || 'there'}</h1><span className="pd-rule" /><p>Here's what's happening with your store today.</p></div>
       {children}
     </div>
   );
@@ -73,10 +73,10 @@ export function Metrics({ data }: { data: Raw | null }) {
         return (
           <div key={k} className="pd-chart"><h3>{statusLabel(k)}</h3>
             <div className="h-64"><ResponsiveContainer width="100%" height="100%"><AreaChart data={data}>
-              <defs><linearGradient id={'g-' + k} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#1f8a5b" stopOpacity={0.35} /><stop offset="100%" stopColor="#1f8a5b" stopOpacity={0} /></linearGradient></defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#eadfce" vertical={false} /><XAxis dataKey="name" fontSize={11} tickLine={false} axisLine={false} /><YAxis fontSize={11} tickLine={false} axisLine={false} />
-              <Tooltip contentStyle={{ background: '#12372d', border: 0, borderRadius: 8, color: '#fff' }} itemStyle={{ color: '#fff' }} labelStyle={{ color: '#d9b76a' }} />
-              <Area type="monotone" dataKey="value" stroke="#1f8a5b" strokeWidth={2.5} fill={'url(#g-' + k + ')'} />
+              <defs><linearGradient id={'g-' + k} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#12372d" stopOpacity={0.35} /><stop offset="100%" stopColor="#12372d" stopOpacity={0} /></linearGradient></defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="#eee9e2" vertical={false} /><XAxis dataKey="name" fontSize={11} tickLine={false} axisLine={false} /><YAxis fontSize={11} tickLine={false} axisLine={false} />
+              <Tooltip contentStyle={{ background: '#12372d', border: 0, borderRadius: 8, color: '#fff' }} itemStyle={{ color: '#fff' }} labelStyle={{ color: '#f0cf86' }} />
+              <Area type="monotone" dataKey="value" stroke="#12372d" strokeWidth={2.5} fill={'url(#g-' + k + ')'} />
             </AreaChart></ResponsiveContainer></div></div>);
       })}
       {scalars.length === 0 && series.length === 0 && <p className="text-sm text-brand-muted">No metrics returned for this range.</p>}
@@ -86,9 +86,9 @@ export function Metrics({ data }: { data: Raw | null }) {
 
 export function Tabs({ tabs, active, onChange }: { tabs: [string, string][]; active: string; onChange: (k: string) => void }) {
   return (
-    <nav className="flex flex-wrap gap-2 border-b border-brand-border pb-3">
+    <nav className="ps-tabs">
       {tabs.map(([k, l]) => <button key={k} onClick={() => onChange(k)} aria-current={active === k ? 'page' : undefined}
-        className={`px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] ${active === k ? 'bg-brand-primary text-brand-white' : 'border border-brand-border'}`}>{l}</button>)}
+        className="">{l}</button>)}
     </nav>
   );
 }
