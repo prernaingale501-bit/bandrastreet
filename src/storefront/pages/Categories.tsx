@@ -3,6 +3,7 @@ import IMG_HERO from '../assets/campaign.jpg';
 import IMG_BANNER from '../images/editorial-hero.jpg';
 import { Category } from '../../api/normalize';
 import { navigate } from '../../routes';
+import { COMPANY } from '../../company';
 
 const TINTS = ['tint-sage', 'tint-stone', 'tint-blush'];
 
@@ -35,7 +36,7 @@ export default function Categories({ categories, categoryStatus }: { categories:
           <img src={IMG_BANNER} alt="" />
           <div>
             <h2 className="font-serif-ed">New Season<br />New Style</h2>
-            <p>Upgrade your wardrobe with BandraStreet</p>
+            <p>Upgrade your wardrobe with {COMPANY.legalName}</p>
             <button onClick={() => navigate('/latest-arrivals')}>Shop Now <ArrowRight size={16} /></button>
           </div>
         </section>

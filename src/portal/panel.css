@@ -1,4 +1,4 @@
-/* BandraStreet admin / vendor panel — matches the storefront's green + cream look */
+/* Admin / vendor panel — matches the storefront's green + cream look */
 .panel-shell {--g1:#0b2c24;--g2:#12372d;--gold:#d9b76a;--cream:#f7f0e4;--card:#fffaf2;--line:#eadfce;display:flex;min-height:100vh;background:linear-gradient(180deg,#f8f1e5,#f3eadb);color:#282720;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
 .ps-side {width:232px;flex:none;background:linear-gradient(180deg,#0f3b2e,#0b2c24);color:#e6efe9;display:flex;flex-direction:column;padding:18px 14px;position:sticky;top:0;height:100vh;overflow-y:auto}
 .ps-brand {display:flex;align-items:center;gap:10px;padding:2px 8px 22px;font-size:21px;font-weight:600;color:#fff}
@@ -64,3 +64,13 @@
 .pd-icon.gold {background:#fbecd2;color:#c27a14}.pd-icon.blue {background:#e0ecf7;color:#2c6aa8}.pd-icon.rose {background:#f8e0e0;color:#c2474a}
 .pd-chart {margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 6px 20px -12px #5a3a1a55}
 .pd-chart h3 {font-weight:700;font-size:16px;margin-bottom:14px;color:#12372d}
+
+/* ---- shared brand lockup (sidebar + login) ---- */
+.brand-lockup {display:flex;align-items:center;gap:12px;text-align:left}
+.brand-lockup .logo-mark {flex:none}
+.company-wordmark {font-weight:600;letter-spacing:.06em;line-height:1.12;text-wrap:balance}
+.ps-brand {padding:2px 6px 22px}
+.ps-brand .brand-lockup {gap:10px}
+.ps-brand .logo-mark {width:34px;height:34px}
+.ps-brand .company-wordmark {font-size:13px;letter-spacing:.07em;color:#fff}
+.auth-brand .company-wordmark {font-size:15px;color:#12372d}

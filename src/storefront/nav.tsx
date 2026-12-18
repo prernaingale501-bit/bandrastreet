@@ -2,6 +2,7 @@ import { ArrowRight, ChevronDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Category } from '../api/normalize';
 import { navigate } from '../routes';
+import { COMPANY } from '../company';
 import { Thumb } from './cards';
 
 /** Gold "B" monogram used beside the company name in the header. */
@@ -69,5 +70,15 @@ export function CatalogNav({ categories }: { categories: Category[] }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** Logo mark + registered company name; the single source for branding across store, admin and vendor. */
+export function Brand({ className = '' }: { className?: string }) {
+  return (
+    <span className={`brand-lockup ${className}`}>
+      <LogoMark />
+      <span className="company-wordmark font-serif-ed">{COMPANY.legalName}</span>
+    </span>
   );
 }

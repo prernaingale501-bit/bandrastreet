@@ -5,7 +5,8 @@ import {
 import { ReactNode, useEffect, useState } from 'react';
 import { Session } from '../api/useSession';
 import { navigate } from '../routes';
-import { LogoMark } from '../storefront/nav';
+import { COMPANY } from '../company';
+import { Brand } from '../storefront/nav';
 import './panel.css';
 
 const ICONS: Record<string, ReactNode> = {
@@ -29,7 +30,7 @@ export default function PanelShell({ session, tabs, active, onChange, role, subt
   const name = session.user?.full_name ?? role;
   const current = tabs.find(([k]) => k === active)?.[1] ?? '';
 
-  useEffect(() => { document.title = `${role} · BandraStreet`; }, [role]);
+  useEffect(() => { document.title = `${role} · ${COMPANY.legalName}`; }, [role]);
 
   const pick = (k: string) => { onChange(k); setOpen(false); window.scrollTo({ top: 0 }); };
   const search = (e: React.FormEvent) => {
@@ -42,7 +43,7 @@ export default function PanelShell({ session, tabs, active, onChange, role, subt
 
   const nav = (
     <>
-      <div className="ps-brand"><LogoMark size={38} /><span className="font-serif-ed">BandraStreet</span></div>
+      <div className="ps-brand"><Brand /></div>
       <nav aria-label={`${role} sections`}>
         {tabs.map(([k, l]) => (
           <button key={k} aria-current={active === k ? 'page' : undefined} className={active === k ? 'on' : ''} onClick={() => pick(k)}>

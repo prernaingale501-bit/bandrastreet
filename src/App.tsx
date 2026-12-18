@@ -5,7 +5,9 @@ import AdminPortal from './portal/AdminPortal';
 import { getRoute, navigate } from './routes';
 import { SignIn } from './api/AccountForms';
 import { useSession } from './api/useSession';
-import { LogoMark } from './storefront/nav';
+import './portal/panel.css';
+import { Brand } from './storefront/nav';
+import { COMPANY } from './company';
 
 type PortalMode = 'storefront' | 'vendor' | 'admin';
 
@@ -35,9 +37,9 @@ export default function App() {
       ) : panelSession.user ? (
         portal === 'vendor' ? <VendorPortal session={vendor} /> : <AdminPortal session={admin} />
       ) : (
-        <main className="min-h-screen p-4 text-brand-ink" style={{ background: 'linear-gradient(135deg,#0b2c24 0%,#12372d 38%,#f7f0e4 38%)' }}>
+        <main className="panel-login min-h-screen p-4 text-brand-ink" style={{ background: 'linear-gradient(135deg,#0b2c24 0%,#12372d 38%,#f7f0e4 38%)' }}>
           <div className="max-w-md mx-auto mt-12 rounded-2xl bg-[#fffaf2] border border-[#eadfce] shadow-xl p-7 space-y-4">
-            <div className="flex items-center gap-3"><LogoMark size={40} /><span className="font-serif-ed text-2xl font-semibold text-[#12372d]">BandraStreet</span></div>
+            <div className="auth-brand"><Brand /></div>
             <h1 className="font-serif text-2xl">{panelTitle}</h1>
             <button className="text-sm underline" onClick={() => navigate('/')}>Back to store</button>
             <SignIn key={portal} session={panelSession} />

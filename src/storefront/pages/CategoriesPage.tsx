@@ -22,7 +22,7 @@ export default function CategoriesPage({ categories, status }: CategoriesPagePro
     <main className="bs-categories">
       <section className="bs-category-hero">
         <div className="bs-category-hero-copy">
-          <span className="bs-category-eyebrow"><Sparkles size={14} /> THE BANDRA STREET EDIT</span>
+          <span className="bs-category-eyebrow"><Sparkles size={14} /> THE EDIT</span>
           <h1>Categories<span>.</span><br /><em>Discover your style.</em></h1>
           <p>Explore thoughtfully curated collections, everyday essentials and statement pieces for every occasion.</p>
           <button className="bs-category-primary" onClick={() => navigate('/shop')}>
