@@ -1,13 +1,20 @@
 import { attributes, catalogIndex } from '../catalog';
 import { FormEvent, useState } from 'react';
-import { LayoutGrid, List } from 'lucide-react';
+import { ChevronDown, LayoutGrid, List } from 'lucide-react';
 import { api } from '../../api/client';
 import { Category, flattenCategories, unwrap, toPage, toProduct } from '../../api/normalize';
 import { navigate } from '../../routes';
-import { btn, btnLine, eyebrow, ErrorNote, Loading, Pager, input, useAsync } from '../../ui';
+import { btn, btnLine, ErrorNote, Loading, Pager, input, useAsync } from '../../ui';
 import { ProductGrid } from '../cards';
 
-const SORTS: [string, string][] = [['', 'Featured'], ['price_asc', 'Price: low to high'], ['price_desc', 'Price: high to low'], ['name', 'Name'], ['rating', 'Top rated']];
+const SWATCH: Record<string, string> = {
+  black: '#1d1d1b', white: '#ffffff', red: '#e4413b', green: '#14583f', teal: '#5fc9c0', blue: '#8fa8ea', navy: '#1f2b5a',
+  brown: '#9a7468', beige: '#f0d2ac', cream: '#f5ead3', pink: '#ec7f9b', yellow: '#efc231', mustard: '#d4a521',
+  maroon: '#7a1f33', purple: '#6a3a86', orange: '#ec8a3a', grey: '#9a9a9a', gray: '#9a9a9a', gold: '#c9a24a', olive: '#6b6b2f',
+};
+const swatch = (name: string) => SWATCH[name.toLowerCase().trim()] ?? SWATCH[name.toLowerCase().split(/[\s/-]/)[0]] ?? '#d8d2c6';
+
+const SORTS: [string, string][] = [['', 'Popular'], ['price_asc', 'Price: low to high'], ['price_desc', 'Price: high to low'], ['name', 'Name'], ['rating', 'Top rated']];
 
 export default function Shop({ params, categories, latest = false }: { latest?: boolean; params: URLSearchParams; categories: Category[] }) {
   const get = (k: string) => params.get(k) ?? '';
@@ -47,23 +54,27 @@ export default function Shop({ params, categories, latest = false }: { latest?: 
   };
   const flat = flattenCategories(categories);
   const active = flat.find((c) => c.slug === q.category);
+  const parent = flat.find((c) => c.children.some((ch) => ch.slug === q.category));
+  const scope = active?.children.length ? active : parent;
+  const catOptions = scope ? [scope, ...scope.children] : categories;
 
   const applyPrice = (e: FormEvent) => { e.preventDefault(); go({ min_price: price.min, max_price: price.max }); };
 
   return (
     <div className="max-w-[1600px] mx-auto px-4 sm:px-8 py-8 ">
-      <div className="text-xs mb-5"><button onClick={() => navigate('/')}>Home</button> › {latest ? 'Latest Arrivals' : active?.name ?? 'Shop'}</div>
+      <div className="crumbs"><button onClick={() => navigate('/')}>Home</button><span>›</span><b>{latest ? 'Latest Arrivals' : active?.name ?? 'Shop'}</b></div>
       <div className={latest ? '' : 'catalog-layout'}>
       {!latest && <>
-      <aside className="space-y-6 rounded-xl border border-brand-border p-4 self-start">
-        <h2 className="font-semibold text-lg">Filters</h2>
-        <div>
-          <p className={eyebrow + ' mb-3'}>Category</p>
-          <select aria-label="Category" className={input} value={q.category} onChange={e => go({category:e.target.value,brand:'',size:'',colour:''})}>
-            <option value="">All categories</option>
-            {flat.map(c => <option key={c.id} value={c.slug}>{c.name}</option>)}
-          </select>
-        </div>
+      <aside className="filter-panel self-start">
+        <h2>Filter By</h2>
+        <details open>
+          <summary>Category <ChevronDown size={16} /></summary>
+          <div className="filter-opts">
+            {catOptions.map(c =>
+              <label key={c.id} className="filter-check"><input type="checkbox" checked={q.category === c.slug}
+                onChange={e => go({ category: e.target.checked ? c.slug : '', brand: '', size: '', colour: '' })} />{c.name}</label>)}
+          </div>
+        </details>
         {index.data?.complete && keys.map(k => {
           const counts = new Map<string,number>();
           for (const product of products) {
@@ -71,40 +82,51 @@ export default function Shop({ params, categories, latest = false }: { latest?: 
             if (value) counts.set(value, (counts.get(value) ?? 0)+1);
           }
           if (!counts.size && !facets[k]) return null;
-          return <details key={k} open={k === 'brand' || !!facets[k]}>
-            <summary className="cursor-pointer capitalize font-semibold text-sm">{k}</summary>
+          return <details key={k} open={k !== 'brand' || !!facets[k]}>
+            <summary className="capitalize">{k === 'colour' ? 'Color' : k}<ChevronDown size={16} /></summary>
             {k === 'brand' && <input type="search" className={input+' my-2'} placeholder="Search brands" value={brandSearch} onChange={e=>setBrandSearch(e.target.value)}/>}
-            <div className="max-h-44 overflow-auto space-y-2 mt-2">
-              {[...counts].filter(([v])=> k !== 'brand' || v.toLowerCase().includes(brandSearch.toLowerCase())).map(([value,count])=>
-                <label key={value} className="flex gap-2 items-center text-xs"><input type="checkbox" checked={facets[k]===value} onChange={e=>go({[k]:e.target.checked ? value : ''})}/>{value} ({count})</label>)}
-            </div>
+            {k === 'colour' ? (
+              <div className="swatches">
+                {[...counts.keys()].map(value =>
+                  <button key={value} type="button" title={value} aria-label={value} aria-pressed={facets.colour === value}
+                    className={facets.colour === value ? 'on' : ''} style={{ background: swatch(value) }}
+                    onClick={() => go({ colour: facets.colour === value ? '' : value })} />)}
+              </div>
+            ) : (
+              <div className="filter-opts">
+                {[...counts].filter(([v])=> k !== 'brand' || v.toLowerCase().includes(brandSearch.toLowerCase())).map(([value,count])=>
+                  <label key={value} className="filter-check"><input type="checkbox" checked={facets[k]===value} onChange={e=>go({[k]:e.target.checked ? value : ''})}/>{value}<em>({count})</em></label>)}
+              </div>
+            )}
           </details>;
         })}
-        <form onSubmit={applyPrice} className="space-y-2">
-          <p className={eyebrow}>Price (₹)</p>
-          <div className="flex gap-2">
-            <input className={input} inputMode="numeric" placeholder="Min" aria-label="Minimum price" value={price.min} onChange={(e) => setPrice({ ...price, min: e.target.value.replace(/\D/g, '') })} />
-            <input className={input} inputMode="numeric" placeholder="Max" aria-label="Maximum price" value={price.max} onChange={(e) => setPrice({ ...price, max: e.target.value.replace(/\D/g, '') })} />
+        <details>
+          <summary>Price (₹)<ChevronDown size={16} /></summary>
+          <form onSubmit={applyPrice} className="space-y-2 mt-2">
+            <div className="flex gap-2">
+              <input className={input} inputMode="numeric" placeholder="Min" aria-label="Minimum price" value={price.min} onChange={(e) => setPrice({ ...price, min: e.target.value.replace(/\D/g, '') })} />
+              <input className={input} inputMode="numeric" placeholder="Max" aria-label="Maximum price" value={price.max} onChange={(e) => setPrice({ ...price, max: e.target.value.replace(/\D/g, '') })} />
+            </div>
+            <button className={btnLine + ' w-full'} type="submit">Apply</button>
+          </form>
+        </details>
+        <details>
+          <summary>Rating<ChevronDown size={16} /></summary>
+          <div className="filter-opts">
+            {[4, 3, 2].map(n => <label key={n} className="filter-check"><input type="checkbox" checked={q.min_rating === String(n)} onChange={e => go({ min_rating: e.target.checked ? String(n) : '' })} />{n}★ & up</label>)}
           </div>
-          <button className={btnLine + ' w-full'} type="submit">Apply</button>
-        </form>
-        <label className="block text-sm">
-          <span className={eyebrow + ' block mb-2'}>Minimum rating</span>
-          <select className={input} value={q.min_rating} onChange={(e) => go({ min_rating: e.target.value })}>
-            <option value="">Any</option>{[4, 3, 2].map((n) => <option key={n} value={n}>{n}★ & up</option>)}
-          </select>
-        </label>
-        <button className={btnLine + ' w-full'} onClick={() => { setBrandSearch(''); setPrice({ min: '', max: '' }); navigate('/shop'); }}>Reset filters</button>
+        </details>
+        <button className="filter-reset" onClick={() => { setBrandSearch(''); setPrice({ min: '', max: '' }); navigate('/shop'); }}>Reset filters</button>
       </aside></>}
 
       <section className={rows ? "catalog-list" : ""}>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
-            <h1 className="font-serif-ed text-4xl font-light">{latest ? 'Latest Arrivals' : active?.name ?? (q.search ? `Results for “${q.search}”` : 'All Products')}</h1>
-            {result.data?.total !== undefined && <p className="text-sm text-brand-muted">{result.data.total} products</p>}
+            <h1 className="font-serif-ed shop-title">{latest ? 'Latest Arrivals' : active?.name ?? (q.search ? `Results for “${q.search}”` : 'All Products')}</h1>
+            {result.data?.total !== undefined && <p className="text-sm text-brand-muted">{active?.name && !latest ? 'Traditional meets modern style · ' : ''}{result.data.total} products</p>}
           </div>
-          <div className="flex gap-3 items-center">{!latest && <label className="text-sm flex items-center gap-2">Sort
-            <select className={input + ' !w-auto'} value={q.sort} onChange={(e) => go({ sort: e.target.value })}>
+          <div className="flex gap-3 items-center">{!latest && <label className="sort-pill">Sort by:
+            <select value={q.sort} onChange={(e) => go({ sort: e.target.value })}>
               {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </label>}

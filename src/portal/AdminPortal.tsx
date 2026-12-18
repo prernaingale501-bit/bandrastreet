@@ -5,7 +5,8 @@ import { dateText, list, money, Raw, statusLabel, toCategory, toProduct, toPage,
 import { Session } from '../api/useSession';
 import VendorApplications from '../admin/VendorApplications';
 import { Badge, btn, btnDanger, btnLine, Empty, ErrorNote, Field, input, Loading, openBlob, downloadBlob, Pager, Table, useAction, useAsync } from '../ui';
-import { Metrics, Panel, RangePicker, rangeQuery, defaultRange, ReasonForm, StatusFilter, Tabs } from './common';
+import PanelShell from './PanelShell';
+import { Metrics, Panel, Welcome, RangePicker, rangeQuery, defaultRange, ReasonForm, StatusFilter } from './common';
 import { FulfilmentActions } from './VendorPortal';
 
 const TABS: [string, string][] = [['dashboard', 'Dashboard'], ['profile', 'Profile'], ['vendors', 'Vendors'], ['products', 'Products'], ['categories', 'Categories'], ['coupons', 'Coupons'], ['customers', 'Customers'], ['orders', 'Orders'], ['returns', 'Returns'], ['reviews', 'Reviews'], ['reports', 'Reports'], ['settings', 'Latest Arrivals']];
@@ -15,7 +16,10 @@ function Dashboard({ s }: S) {
   const [range, setRange] = useState(defaultRange);
   const ready = range.range !== 'custom' || (range.from && range.to);
   const r = useAsync(async (signal) => ready ? await s.request('/admin/dashboard', { query: rangeQuery(range), signal }) : null, [range]);
-  return <Panel title="Dashboard" actions={<RangePicker value={range} onChange={setRange} />}>{r.loading ? <Loading /> : <ErrorNote message={r.error} retry={r.reload} />}{!r.loading && <Metrics data={r.data} />}</Panel>;
+  return <>
+    <Welcome name={s.user?.full_name}><RangePicker value={range} onChange={setRange} /></Welcome>
+    {r.loading ? <Loading /> : <ErrorNote message={r.error} retry={r.reload} />}{!r.loading && <Metrics data={r.data} />}
+  </>;
 }
 
 function Products({ s }: S) {
@@ -273,15 +277,16 @@ function ArrivalSettings({ s }: S) {
 export default function AdminPortal({ session }: { session: Session }) {
   const [tab, setTab] = useState('dashboard');
   return (
-    <div className="space-y-5">
-      <Tabs tabs={TABS} active={tab} onChange={setTab} />
-      {tab === 'profile' && <Profile session={session}/>}
-      {tab === 'dashboard' && <Dashboard s={session} />}
-      {tab === 'settings' && <ArrivalSettings s={session}/>}
-      {tab === 'vendors' && <VendorApplications request={session.request} initialStatus="pending" />}
-      {tab === 'products' && <Products s={session} />}{tab === 'categories' && <Categories s={session} />}{tab === 'coupons' && <Coupons s={session} />}
-      {tab === 'customers' && <Customers s={session} />}{tab === 'orders' && <Orders s={session} />}{tab === 'returns' && <Returns s={session} />}
-      {tab === 'reviews' && <Reviews s={session} />}{tab === 'reports' && <Reports s={session} />}
-    </div>
+    <PanelShell session={session} tabs={TABS} active={tab} onChange={setTab} role="Admin">
+      <div className="space-y-5">
+        {tab === 'profile' && <Profile session={session}/>}
+        {tab === 'dashboard' && <Dashboard s={session} />}
+        {tab === 'settings' && <ArrivalSettings s={session}/>}
+        {tab === 'vendors' && <VendorApplications request={session.request} initialStatus="pending" />}
+        {tab === 'products' && <Products s={session} />}{tab === 'categories' && <Categories s={session} />}{tab === 'coupons' && <Coupons s={session} />}
+        {tab === 'customers' && <Customers s={session} />}{tab === 'orders' && <Orders s={session} />}{tab === 'returns' && <Returns s={session} />}
+        {tab === 'reviews' && <Reviews s={session} />}{tab === 'reports' && <Reports s={session} />}
+      </div>
+    </PanelShell>
   );
 }

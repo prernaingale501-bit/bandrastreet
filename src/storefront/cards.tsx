@@ -16,22 +16,25 @@ export function ProductCard({ product, latest }: { product: Product; latest?: bo
     <div className="group relative product-card">
       {(latest || product.raw.is_new === true) && <span className="absolute z-10 top-3 left-3 bg-brand-primary text-white px-2 py-1 rounded text-xs pointer-events-none">NEW</span> }
       <button onClick={() => navigate('/product/' + encodeURIComponent(product.slug))} className="block w-full text-left">
-        <div className="aspect-[3/4] rounded-xl overflow-hidden bg-brand-secondary">
+        <div className="aspect-[3/4] rounded-t-xl overflow-hidden bg-brand-secondary">
           <Thumb src={product.image} alt={product.name} className="group-hover:scale-105 transition-transform duration-500" />
         </div>
         <div className="pt-3 space-y-0.5">
           {(product.brand || product.vendor) && <p className="font-sans-ed text-xs font-semibold uppercase text-brand-primary">{product.brand || product.vendor}</p>}
           <p className="font-sans-ed text-sm">{product.name}</p>
-          <p className="text-base font-semibold">
-            {money(product.price)}
-            {product.compareAt && product.compareAt > product.price && <s className="ml-2 text-sm text-brand-muted font-normal">{money(product.compareAt)}</s>}
-            {!product.inStock && <span className="ml-2 text-red-700">Out of stock</span>}
+          <p className="price-row">
+            <span className="price">{money(product.price)}</span>
+            {product.compareAt && product.compareAt > product.price && <>
+              <s className="was">{money(product.compareAt)}</s>
+              <span className="off-badge">{Math.round((1 - product.price / product.compareAt) * 100)}% OFF</span>
+            </>}
+            {!product.inStock && <span className="ml-2 text-red-700 text-xs">Out of stock</span>}
           </p>
         </div>
       </button>
       <button aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'} aria-pressed={saved}
         onClick={() => void toggleWishlist(product.id)}
-        className="absolute top-2 right-2 p-2 bg-brand-surface/90 rounded-full">
+        className="absolute top-3 right-3 p-2 bg-white/90 rounded-full shadow-sm">
         <Heart className={`w-4 h-4 ${saved ? 'fill-brand-primary text-brand-primary' : ''}`} />
       </button>
     </div>

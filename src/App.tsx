@@ -3,8 +3,9 @@ import Storefront from './storefront/Storefront';
 import VendorPortal from './portal/VendorPortal';
 import AdminPortal from './portal/AdminPortal';
 import { getRoute, navigate } from './routes';
-import { SignIn, SignOut } from './api/AccountForms';
+import { SignIn } from './api/AccountForms';
 import { useSession } from './api/useSession';
+import { LogoMark } from './storefront/nav';
 
 type PortalMode = 'storefront' | 'vendor' | 'admin';
 
@@ -32,26 +33,11 @@ export default function App() {
       {portal === 'storefront' ? (
         <Storefront route={route} session={website} openApplication={openApplication} onCloseApplication={() => setOpenApplication(false)} />
       ) : panelSession.user ? (
-        <>
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-brand-surface border-b border-brand-border text-sm">
-            <span>{panelSession.user.full_name} · {panelSession.user.email}</span>
-            <SignOut session={panelSession} />
-          </div>
-          <main className="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-5">
-            <h1 className="font-serif text-3xl">{panelTitle}</h1>
-            {portal === 'vendor' ? (
-              <>
-                <h2 className="font-serif text-xl">{vendor.user?.vendor_profile?.business_name}</h2>
-                <VendorPortal session={vendor} />
-              </>
-            ) : (
-              <AdminPortal session={admin} />
-            )}
-          </main>
-        </>
+        portal === 'vendor' ? <VendorPortal session={vendor} /> : <AdminPortal session={admin} />
       ) : (
-        <main className="min-h-screen bg-brand-bg text-brand-ink p-4">
-          <div className="max-w-md mx-auto mt-12 bg-brand-surface border border-brand-border p-6 space-y-4">
+        <main className="min-h-screen p-4 text-brand-ink" style={{ background: 'linear-gradient(135deg,#0b2c24 0%,#12372d 38%,#f7f0e4 38%)' }}>
+          <div className="max-w-md mx-auto mt-12 rounded-2xl bg-[#fffaf2] border border-[#eadfce] shadow-xl p-7 space-y-4">
+            <div className="flex items-center gap-3"><LogoMark size={40} /><span className="font-serif-ed text-2xl font-semibold text-[#12372d]">BandraStreet</span></div>
             <h1 className="font-serif text-2xl">{panelTitle}</h1>
             <button className="text-sm underline" onClick={() => navigate('/')}>Back to store</button>
             <SignIn key={portal} session={panelSession} />

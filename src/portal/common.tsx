@@ -1,5 +1,7 @@
 import { ReactNode, useState } from 'react';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart } from 'recharts';
+import { CircleDollarSign, Package, ShoppingCart, Store, Users, BarChart3 } from 'lucide-react';
+import { CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Raw, money, num, statusLabel, unwrap } from '../api/normalize';
 import { btnLine, card, eyebrow, input } from '../ui';
 
@@ -24,6 +26,25 @@ const MONEY_KEY = /subtotal|revenue|sales|refund|amount|total|value|payout|incom
 const COUNT_KEY = /count|orders|products|customers|vendors|stock|pending|returns|reviews/i;
 
 /** Renders scalar metrics as cards and any array of {date, number} rows as a bar chart. */
+const metricIcon = (k: string) => {
+  const key = k.toLowerCase();
+  if (/sales|revenue|subtotal|refund|amount|income|payout|value/.test(key)) return [<CircleDollarSign size={22} />, ''] as const;
+  if (/order|return/.test(key)) return [<ShoppingCart size={22} />, 'gold'] as const;
+  if (/customer|user/.test(key)) return [<Users size={22} />, 'blue'] as const;
+  if (/vendor/.test(key)) return [<Store size={22} />, 'rose'] as const;
+  if (/product|stock/.test(key)) return [<Package size={22} />, 'gold'] as const;
+  return [<BarChart3 size={22} />, ''] as const;
+};
+
+export function Welcome({ name, children }: { name?: string; children?: ReactNode }) {
+  return (
+    <div className="pd-welcome">
+      <div><h1>Welcome back, {name?.split(' ')[0] || 'there'}! 👋</h1><p>Here's what's happening with your store today.</p></div>
+      {children}
+    </div>
+  );
+}
+
 export function Metrics({ data }: { data: Raw | null }) {
   if (!data) return null;
   const d = unwrap(data) as Raw;
@@ -40,17 +61,23 @@ export function Metrics({ data }: { data: Raw | null }) {
   walk(d);
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {scalars.map(([k, v]) => (
-          <div key={k} className={card + ' !p-4'}><p className={eyebrow}>{statusLabel(k.split('.').pop())}</p>
-            <p className="text-2xl mt-1">{MONEY_KEY.test(k) && !COUNT_KEY.test(k.replace(MONEY_KEY, '')) && !/count|low_stock/i.test(k) ? money(v) : num(v).toLocaleString('en-IN')}</p></div>))}
+      <div className="pd-stats">
+        {scalars.map(([k, v]) => { const [icon, tone] = metricIcon(k); return (
+          <div key={k} className="pd-stat"><div><p>{statusLabel(k.split('.').pop())}</p>
+            <strong>{MONEY_KEY.test(k) && !COUNT_KEY.test(k.replace(MONEY_KEY, '')) && !/count|low_stock/i.test(k) ? money(v) : num(v).toLocaleString('en-IN')}</strong></div>
+            <span className={`pd-icon ${tone}`}>{icon}</span></div>); })}
       </div>
       {series.map(([k, rows]) => {
         const valueKey = Object.keys(rows[0]).find((x) => x !== 'date' && x !== 'label' && Number.isFinite(num(rows[0][x], NaN))) ?? 'value';
         const data = rows.map((r) => ({ name: String(r.date ?? r.label), value: num(r[valueKey]) }));
         return (
-          <div key={k} className={card}><p className={eyebrow + ' mb-3'}>{statusLabel(k)}</p>
-            <div className="h-64"><ResponsiveContainer width="100%" height="100%"><BarChart data={data}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="name" fontSize={11} /><YAxis fontSize={11} /><Tooltip /><Bar dataKey="value" fill="#2F4238" /></BarChart></ResponsiveContainer></div></div>);
+          <div key={k} className="pd-chart"><h3>{statusLabel(k)}</h3>
+            <div className="h-64"><ResponsiveContainer width="100%" height="100%"><AreaChart data={data}>
+              <defs><linearGradient id={'g-' + k} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#1f8a5b" stopOpacity={0.35} /><stop offset="100%" stopColor="#1f8a5b" stopOpacity={0} /></linearGradient></defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="#eadfce" vertical={false} /><XAxis dataKey="name" fontSize={11} tickLine={false} axisLine={false} /><YAxis fontSize={11} tickLine={false} axisLine={false} />
+              <Tooltip contentStyle={{ background: '#12372d', border: 0, borderRadius: 8, color: '#fff' }} itemStyle={{ color: '#fff' }} labelStyle={{ color: '#d9b76a' }} />
+              <Area type="monotone" dataKey="value" stroke="#1f8a5b" strokeWidth={2.5} fill={'url(#g-' + k + ')'} />
+            </AreaChart></ResponsiveContainer></div></div>);
       })}
       {scalars.length === 0 && series.length === 0 && <p className="text-sm text-brand-muted">No metrics returned for this range.</p>}
     </div>

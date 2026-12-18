@@ -4,7 +4,8 @@ import { ApiError, updateMethod } from '../api/client';
 import { dateText, flattenCategories, toProduct, list, money, Raw, toCategory, toPage, unwrap } from '../api/normalize';
 import { Session } from '../api/useSession';
 import { Badge, btn, btnDanger, btnLine, Empty, ErrorNote, Field, input, Loading, Pager, Table, useAction, useAsync } from '../ui';
-import { Metrics, Panel, RangePicker, rangeQuery, defaultRange, ReasonForm, StatusFilter, Tabs } from './common';
+import PanelShell from './PanelShell';
+import { Metrics, Panel, Welcome, RangePicker, rangeQuery, defaultRange, ReasonForm, StatusFilter } from './common';
 
 const TABS: [string, string][] = [['dashboard', 'Dashboard'], ['profile', 'Profile'], ['products', 'Products'], ['orders', 'Orders'], ['reviews', 'Reviews']];
 
@@ -13,11 +14,12 @@ function Dashboard({ s }: { s: Session }) {
   const ready = range.range !== 'custom' || (range.from && range.to);
   const r = useAsync(async (signal) => ready ? await s.request('/vendor/dashboard', { query: rangeQuery(range), signal }) : null, [range]);
   return (
-    <Panel title="Dashboard" actions={<RangePicker value={range} onChange={setRange} />}>
-      <p className="text-xs text-brand-muted">Delivered subtotals and customer refunds are shown separately. These figures are not payouts.</p>
+    <>
+      <Welcome name={s.user?.full_name}><RangePicker value={range} onChange={setRange} /></Welcome>
+      <p className="text-xs text-brand-muted mb-3">Delivered subtotals and customer refunds are shown separately. These figures are not payouts.</p>
       {r.loading ? <Loading /> : <ErrorNote message={r.error} retry={r.reload} />}
       {!r.loading && <Metrics data={r.data} />}
-    </Panel>
+    </>
   );
 }
 
@@ -190,11 +192,12 @@ function Reviews({ s }: { s: Session }) {
 export default function VendorPortal({ session }: { session: Session }) {
   const [tab, setTab] = useState('dashboard');
   return (
-    <div className="space-y-5">
-      <Tabs tabs={TABS} active={tab} onChange={setTab} />
-      {tab === 'profile' && <Profile session={session}/>}
-      {tab === 'dashboard' && <Dashboard s={session} />}{tab === 'products' && <Products s={session} />}
-      {tab === 'orders' && <Orders s={session} />}{tab === 'reviews' && <Reviews s={session} />}
-    </div>
+    <PanelShell session={session} tabs={TABS} active={tab} onChange={setTab} role="Vendor" subtitle={session.user?.vendor_profile?.business_name}>
+      <div className="space-y-5">
+        {tab === 'profile' && <Profile session={session}/>}
+        {tab === 'dashboard' && <Dashboard s={session} />}{tab === 'products' && <Products s={session} />}
+        {tab === 'orders' && <Orders s={session} />}{tab === 'reviews' && <Reviews s={session} />}
+      </div>
+    </PanelShell>
   );
 }

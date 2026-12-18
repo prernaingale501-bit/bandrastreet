@@ -2,15 +2,17 @@ import { catalogIndex } from './catalog';
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import CustomerAuth from "./pages/CustomerAuth";
 import './store.css';
-import { Home as HomeIcon, LayoutGrid, ChevronRight, Headset, Heart, Menu, Minus, Plus, Search, ShieldCheck, ShoppingBag, Truck, User, RotateCcw } from 'lucide-react';
+import { Home as HomeIcon, LayoutGrid, Headset, Heart, Menu, Minus, Plus, Search, ShieldCheck, ShoppingBag, Truck, User, RotateCcw } from 'lucide-react';
 import { api } from '../api/client';
-import { flattenCategories, Category, list, money, toCategory, totalRows } from '../api/normalize';
+import { Category, list, money, toCategory, totalRows } from '../api/normalize';
 import { VendorRegistration } from '../api/AccountForms';
 import { Session } from '../api/useSession';
 import { COMPANY, companyAddress } from '../company';
 import { navigate } from '../routes';
 import { ErrorNote, Loading, btn, Modal, useAsync } from '../ui';
 import { Thumb } from './cards';
+import { CatalogNav, LogoMark } from './nav';
+import Categories from './pages/Categories';
 import Account from './pages/Account';
 import { EmailVerified, ForgotPassword, ResetPassword } from './pages/AuthPages';
 import Checkout from './pages/Checkout';
@@ -79,12 +81,7 @@ function Shell({ route, categories, session, apply, onCloseApply, categoryStatus
   let page;
   switch (parts[0]) {
     case undefined: page = <Home categories={categories} categoryStatus={categoryStatus} />; break;
-    case 'categories': page = <div className="max-w-3xl mx-auto p-5">
-      <h1 className="font-serif-ed text-3xl mb-5">Categories</h1>{categoryStatus}
-      {flattenCategories(categories).map(c => <button key={c.id} className="w-full flex items-center gap-4 py-2 text-sm border-b border-brand-border" onClick={() => navigate('/shop?category=' + encodeURIComponent(c.slug))}>
-        <span className="w-12 h-12 rounded-lg overflow-hidden"><Thumb src={c.image ?? null} alt={c.name}/></span>{c.name}<ChevronRight size={18} className="ml-auto"/>
-      </button>)}
-    </div>; break;
+    case 'categories': page = <Categories categories={categories} categoryStatus={categoryStatus} />; break;
     case 'latest-arrivals': page = <Shop key="latest" latest params={params} categories={categories} />; break;
     case 'shop': page = <Shop params={params} categories={categories} />; break;
     case 'product': page = parts[1] ? <ProductPage key={parts[1]} slug={decodeURIComponent(parts[1])} /> : null; break;
@@ -109,26 +106,21 @@ function Shell({ route, categories, session, apply, onCloseApply, categoryStatus
       <header className="sticky top-0 z-40 bg-brand-primary text-brand-white border-b border-brand-primary-hover">
         <div className="max-w-[1600px] mx-auto px-4 sm:px-8 min-h-16 flex items-center justify-between gap-2">
           <button className="lg:hidden p-2 -ml-2" aria-label="Open menu" onClick={() => setMenu(true)}><Menu className="w-5 h-5" /></button>
-          <button onClick={() => navigate('/')} className="company-wordmark font-serif-ed">{COMPANY.legalName}</button>
+          <button onClick={() => navigate('/')} className="brand-lockup" aria-label={COMPANY.legalName}><LogoMark /><span className="company-wordmark font-serif-ed">{COMPANY.legalName}</span></button>
           {!authPage && <form className="nav-search" onSubmit={doSearch}>
             <button aria-label="Submit search"><Search size={18}/></button>
             <input aria-label="Search catalogue" placeholder="Search products and collections" value={term} onChange={e => setTerm(e.target.value)} />
           </form>}
           <div className="flex items-center gap-4 sm:gap-6">
             <button aria-label="Search" onClick={() => setSearchOpen((v) => !v)}><Search className="w-[18px] h-[18px]" /></button>
-            <button aria-label="Account" onClick={() => navigate(session.user ? '/account' : '/login')}><User className="w-[18px] h-[18px]" /></button>
+            <button aria-label="Account" onClick={() => navigate(session.user ? '/account' : '/login')}><User className="w-[22px] h-[22px]" /></button>
             <button aria-label="Wishlist" className="relative" onClick={() => session.user ? navigate('/account/wishlist') : openAuth('/account/wishlist')}>
-              <Heart className="w-[18px] h-[18px]" />{wishlistIds.size > 0 && <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 bg-brand-accent text-[9px] flex items-center justify-center">{wishlistIds.size}</span>}</button>
-            <button aria-label="Shopping bag" className="flex items-center gap-1.5" onClick={() => window.dispatchEvent(new Event('open-bag'))}>
-              <ShoppingBag className="w-[18px] h-[18px]" /><span className="hidden sm:inline font-sans-ed text-[11px] uppercase tracking-[0.12em]">Bag ({cartCount})</span></button>
+              <Heart className="w-[22px] h-[22px]" />{wishlistIds.size > 0 && <span className="nav-badge">{wishlistIds.size}</span>}</button>
+            <button aria-label={`Shopping bag (${cartCount})`} className="relative" onClick={() => window.dispatchEvent(new Event('open-bag'))}>
+              <ShoppingBag className="w-[22px] h-[22px]" />{cartCount > 0 && <span className="nav-badge">{cartCount}</span>}</button>
           </div>
         </div>
-        {!authPage && <nav className="catalog-nav">
-          <button onClick={() => navigate('/latest-arrivals')}>Latest Arrivals</button>
-          <button onClick={() => navigate('/shop')}>Shop All</button>
-          {top.map(c => <button key={c.id} onClick={() => navigate('/shop?category=' + encodeURIComponent(c.slug))}>{c.name}</button>)}
-          <button onClick={() => navigate('/categories')}>All Categories</button>
-        </nav>}
+        {!authPage && <CatalogNav categories={categories} />}
         {searchOpen && (
           <form onSubmit={doSearch} className="bg-brand-surface text-brand-ink border-b border-brand-border px-4 sm:px-8 py-3 flex gap-2 max-w-[1600px] mx-auto">
             <input autoFocus aria-label="Search products" placeholder="Search products" className="flex-1 px-3 py-2 border border-brand-border" value={term} onChange={(e) => setTerm(e.target.value)} />
