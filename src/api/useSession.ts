@@ -17,7 +17,7 @@ function canAccess(user: User | null | undefined, panel: Panel): user is User {
 
 export function useSession(panel: Panel) {
   const key = `bandra-street-token-${panel}`;
-  const token = useRef(localStorage.getItem(key));
+  const token = useRef(localStorage.getItem(key) ?? sessionStorage.getItem(key));
   const [user, setUser] = useState<User | null>(null);
   const [checking, setChecking] = useState(Boolean(token.current));
   const [error, setError] = useState('');
@@ -25,11 +25,12 @@ export function useSession(panel: Panel) {
 
   const clear = useCallback(() => {
     localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
     token.current = null;
     setUser(null);
   }, [key]);
 
-  const request = useCallback(async <T,>(path: string, options: Parameters<typeof api>[1] = {}) => {
+  const request = useCallback(async <T = any,>(path: string, options: Parameters<typeof api>[1] = {}) => {
     const current = token.current;
     if (!current) throw new ApiError(401, 'Sign in to continue.');
     try {
@@ -70,7 +71,7 @@ export function useSession(panel: Panel) {
     return () => controller.abort();
   }, [restore]);
 
-  async function authenticate(path: '/auth/login' | '/auth/register', body: Record<string, string>) {
+  async function authenticate(path: '/auth/login' | '/auth/register', body: Record<string, string>, remember = true) {
     const result = await api<Credentials>(path, {
       method: 'POST',
       body: path === '/auth/login' ? { ...body, panel } : body,
@@ -81,7 +82,8 @@ export function useSession(panel: Panel) {
     if (!canAccess(result.user, panel)) {
       throw new Error('This account cannot access this panel.');
     }
-    localStorage.setItem(key, result.token);
+    (remember ? localStorage : sessionStorage).setItem(key, result.token);
+    (remember ? sessionStorage : localStorage).removeItem(key);
     token.current = result.token;
     setError('');
     setUser(result.user);

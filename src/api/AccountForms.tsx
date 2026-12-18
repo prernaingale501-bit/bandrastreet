@@ -2,6 +2,10 @@ import { FormEvent, useState } from 'react';
 import { api, ApiError, errorMessage } from './client';
 import { Session } from './useSession';
 
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, Phone, User } from 'lucide-react';
+import { ErrorNote } from '../ui';
+import { navigate } from '../routes';
+
 interface Field {
   name: string;
   label: string;
@@ -38,13 +42,33 @@ export const primaryButton = 'px-4 py-2 bg-brand-primary text-brand-white disabl
 export const secondaryButton = 'px-4 py-2 border border-brand-border disabled:opacity-50';
 export const fieldClass = 'w-full px-3 py-2 border border-brand-border bg-brand-surface';
 
-function AccountForm({ fields, label, submit }: {
+function CustomerField({ field, login, error }: { field: Field; login: boolean; error?: string }) {
+  const [visible, setVisible] = useState(false);
+  const { label, name, required = true, ...props } = field;
+  const secret = props.type === 'password';
+  const Icon = secret ? LockKeyhole : name === 'email' ? Mail : name === 'phone' ? Phone : User;
+  const placeholder = login ? 'Enter your ' + label.toLowerCase() : name === 'email' ? 'Email address' : label + (required ? '' : ' (optional)');
+  return <div>
+    <div className="auth-input">
+      <Icon aria-hidden size={19} strokeWidth={1.7} />
+      <input {...props} type={visible ? 'text' : props.type} name={name} aria-label={label} placeholder={placeholder} required={required} aria-invalid={!!error} />
+      {secret && <button type="button" aria-label={(visible ? 'Hide ' : 'Show ') + label.toLowerCase()} onClick={() => setVisible(!visible)}>
+        {visible ? <Eye size={17} /> : <EyeOff size={17} />}
+      </button>}
+    </div>
+    {error && <p className="text-red-800 text-xs mt-1">{error}</p>}
+  </div>;
+}
+
+function AccountForm({ fields, label, submit, mode }: {
+  mode?: 'login' | 'register';
   fields: Field[];
   label: string;
-  submit: (body: Record<string, string>) => Promise<void>;
+  submit: (body: Record<string, string>, remember: boolean) => Promise<void>;
 }) {
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const [remember, setRemember] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -63,7 +87,7 @@ function AccountForm({ fields, label, submit }: {
     }
     setBusy(true);
     try {
-      await submit(body);
+      await submit(body, mode !== 'login' || remember);
     } catch (error) {
       setError(errorMessage(error));
       if (error instanceof ApiError) setFieldErrors(error.fields);
@@ -75,15 +99,21 @@ function AccountForm({ fields, label, submit }: {
   return (
     <form onSubmit={handleSubmit}>
       <fieldset disabled={busy} className="space-y-3">
-        {fields.map(({ label, name, required = true, ...props }) => (
+        {mode ? fields.map(field => <CustomerField key={field.name} field={field} login={mode === "login"} error={fieldErrors[field.name]?.[0]} />) : fields.map(({ label, name, required = true, ...props }) => (
           <label key={name} className="block">
             {label}{required ? '' : ' (optional)'}
             <input {...props} name={name} required={required} className={fieldClass} aria-invalid={Boolean(fieldErrors[name])} />
+            {name === 'password' && props.minLength && <small className="block text-brand-muted">Use at least {props.minLength} characters.</small>}
             {fieldErrors[name]?.[0] && <span className="block text-red-700">{fieldErrors[name][0]}</span>}
           </label>
         ))}
+        {mode === 'login' && <div className="flex justify-between items-center text-[13px] py-2">
+          <label className="flex items-center gap-2"><input type="checkbox" className="w-4 h-4" checked={remember} onChange={e => setRemember(e.target.checked)} />Remember me</label>
+          <button type="button" onClick={() => navigate('/forgot-password')}>Forgot password?</button>
+        </div>}
+        {mode === 'register' && <p className="text-xs py-1">Use at least 8 characters for your password.</p>}
         {error && <p role="alert" className="text-red-700">{error}</p>}
-        <button className={primaryButton} type="submit">{busy ? 'Submitting…' : label}</button>
+        <button className={primaryButton + " w-full py-3"} type="submit">{busy ? 'Submitting…' : label}{mode && <ArrowRight size={18} />}</button>
       </fieldset>
     </form>
   );
@@ -99,14 +129,16 @@ export function VendorRegistration() {
   );
 }
 
-export function SignIn({ session, customer = false }: { session: Session; customer?: boolean }) {
-  const [register, setRegister] = useState(false);
+export function SignIn({ session, customer = false, mode }: { session: Session; customer?: boolean; mode?: "login" | "register" }) {
+  const [showRegistration, setRegister] = useState(false);
+  const register = mode ? mode === "register" : showRegistration;
 
   if (session.checking) return <p role="status">Checking your session…</p>;
   return (
     <div className="space-y-4">
-      {session.error && <p role="alert" className="text-red-700">{session.error}</p>}
-      {session.canRetry && <button className={secondaryButton} onClick={() => void session.restore()}>Retry session check</button>}
+      {session.canRetry ? (
+        <ErrorNote message="We couldn’t check your session. Try again or sign in below." retry={() => void session.restore()} />
+      ) : <ErrorNote message={session.error} />}
       {customer && (
         <div className="flex gap-2">
           <button className={register ? secondaryButton : primaryButton} aria-pressed={!register} onClick={() => setRegister(false)}>Sign in</button>
@@ -114,10 +146,11 @@ export function SignIn({ session, customer = false }: { session: Session; custom
         </div>
       )}
       <AccountForm
+        mode={mode}
         key={String(register)}
         fields={register ? registration : [email, password]}
-        label={register ? 'Create account' : 'Sign in'}
-        submit={(body) => session.authenticate(register ? '/auth/register' : '/auth/login', body)}
+        label={register ? 'Create Account' : 'Sign In'}
+        submit={(body, remember) => session.authenticate(register ? '/auth/register' : '/auth/login', body, remember)}
       />
     </div>
   );

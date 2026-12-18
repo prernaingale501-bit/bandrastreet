@@ -1,0 +1,77 @@
+.store-shell h1,.store-shell h2 {font-weight:600;letter-spacing:-.025em}
+.store-shell header {background:linear-gradient(110deg,#0b2c24,#204236)}
+.catalog-nav,.nav-search,.mobile-tabs {display:none}
+.campaign {height:clamp(400px,43vw,735px);position:relative;isolation:isolate;display:flex;align-items:center;padding:0 7%;color:white;background:#3a2a19}
+.campaign img,.campaign:after {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% 22%;z-index:-1}
+.campaign:after {content:'';background:linear-gradient(90deg,#26170482,transparent 64%)}
+.campaign p {text-transform:uppercase;color:#ffdc8f;font-weight:600;letter-spacing:.2em;font-size:clamp(11px,1vw,17px)}
+.campaign h1 {font:500 clamp(46px,6vw,110px)/.98 'Cormorant Garamond',Georgia,serif;margin:1.25rem 0 2rem;text-shadow:0 2px 10px #28180855}
+.campaign button {background:#f3cf86;color:#1a1509;border-radius:60px;padding:14px 30px;display:flex;gap:18px;align-items:center;font-weight:600}
+.campaign button:hover {background:#ffe1a4}
+.store-benefits,.category-strip {display:flex;max-width:1600px;margin:auto;justify-content:center}
+.store-benefits {border-bottom:1px solid #eee9e2;padding:26px 0}
+.store-benefits button {flex:1;display:flex;gap:14px;align-items:center;justify-content:center;text-align:left;font-size:12px}
+.store-benefits button+button {border-left:1px solid #ded8cc}
+.store-benefits svg {color:#72613e}
+.store-benefits b {display:block;font-size:14px}
+.category-strip {gap:16px;justify-content:start;overflow:auto}
+.category-strip button {flex:1 0 130px;max-width:260px;font-weight:600;font-size:14px}
+.category-strip img,.category-strip span {width:100%;aspect-ratio:1.05;object-fit:cover;border-radius:16px;margin-bottom:10px}
+.category-strip span {display:grid;place-items:center;background:linear-gradient(135deg,#eddfc9,#d3b199);color:#67492f;font:500 72px 'Cormorant Garamond',serif}
+.category-strip button:nth-child(even) span {background:linear-gradient(135deg,#e6eadc,#b5c7b5);color:#204236}
+.catalog-layout {display:grid;grid-template-columns:230px minmax(0,1fr);gap:30px}
+.catalog-layout section > .grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+.catalog-list > .grid {grid-template-columns:1fr!important}
+.catalog-list .product-card > button:first-child {display:flex;gap:18px;padding-right:40px}
+.catalog-list .aspect-\[3\/4\] {width:110px;flex:none}
+.store-shell main img,[role=dialog] img {border-radius:10px}
+.store-shell .campaign img {border-radius:0}
+.store-shell main select,.store-shell main input {min-width:0}
+.store-shell main button[aria-pressed=true]:not(.bg-brand-primary) {color:#164c38}
+@media(min-width:1024px) {
+  .store-shell header button[aria-label=Search] {display:none}
+  .nav-search {display:flex;gap:10px;align-items:center;border:1px solid #eee9de99;border-radius:40px;background:#ffffff20;width:min(44vw,670px);padding:9px 16px}
+  .nav-search input {background:transparent;color:white;flex:1;outline:none;font-size:14px}
+  .nav-search input::placeholder {color:#ffffffe0}
+  .nav-search:focus-within {border-color:white}
+  .catalog-nav {display:flex;justify-content:space-evenly;max-width:1600px;margin:auto;padding:10px 20px 16px;font-weight:500;font-size:14px;gap:18px;overflow:auto;white-space:nowrap}
+  .catalog-nav button:hover {color:#ffdc8f}
+}
+@media(max-width:850px) {
+  .catalog-layout {display:block}
+  .catalog-layout aside {margin-bottom:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .catalog-layout aside > * {margin:0;min-width:0}
+  .catalog-layout aside h2 {grid-column:1/-1}
+  .catalog-layout aside ul {max-height:105px;overflow:auto}
+  .catalog-layout section > .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .store-benefits button {flex-direction:column;text-align:center;gap:6px}
+}
+@media(max-width:640px) {
+  .store-shell {padding-bottom:64px}
+  .store-shell header button[aria-label=Account],.store-shell header button[aria-label=Wishlist],.store-benefits {display:none}
+  .store-shell header > div:first-child {min-height:54px}
+  .campaign {height:clamp(390px,113vw,570px);align-items:flex-end;padding:0 6% 8%}
+  .campaign img {object-position:73% top}
+  .campaign:after {background:linear-gradient(0deg,#1a1109dc,transparent 66%)}
+  .campaign h1 {font-size:39px;margin:10px 0 18px}
+  .campaign button {padding:10px 18px;font-size:13px}
+  .category-strip button {flex-basis:105px;font-size:12px}
+  .mobile-tabs {position:fixed;bottom:0;inset-inline:0;display:flex;z-index:39;background:white;border-top:1px solid #eee;padding:10px 0 max(10px,env(safe-area-inset-bottom))}
+  .mobile-tabs button {flex:1;font-size:10px}
+  .mobile-tabs svg {width:19px;height:19px;margin:0 auto 4px}
+}
+.menu-links button {width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 6px;border-top:1px solid #e7e3de;text-align:left;font-size:15px;font-weight:500;color:#12372d}
+.menu-links button::after {content:'›';font-size:20px;color:#806943}
+.menu-links button:hover {background:#f6f4ee}
+.company-wordmark {
+  font-size: clamp(16px, 1.55vw, 23px);
+  font-weight: 600;
+  letter-spacing: .06em;
+  line-height: 1.12;
+  max-width: 15em;
+  text-wrap: balance;
+}
+@media(max-width:640px) {
+  .company-wordmark {font-size:clamp(12px,3.45vw,16px);letter-spacing:.025em}
+  .auth-shell header > div > div {flex-shrink:0}
+}
